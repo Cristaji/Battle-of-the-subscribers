@@ -73,19 +73,19 @@
       gap: 10px;
       font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.2px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      color: #f8fafc;
     }
 
-    .status-pill .round-label {
+    .round-label {
       color: #94a3b8;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 13px;
     }
 
     .top-buttons {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .circle-btn {
@@ -93,36 +93,35 @@
       height: 42px;
       border-radius: 50%;
       background: #111520;
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .circle-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.94);
     }
 
     .circle-btn.sound-on {
       border-color: #3b82f6;
-      background: rgba(30, 58, 138, 0.35);
-      box-shadow: 0 0 16px rgba(59, 130, 246, 0.45);
-      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
     }
 
-    /* Поле арены */
+    /* Контейнер арены */
     .arena-wrapper {
       position: relative;
       flex: 1;
       width: 100%;
-      border-radius: 22px;
+      border-radius: 24px;
       overflow: hidden;
-      background: #0d1017;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+      background: #0c0f17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
     }
 
     #gameCanvas {
@@ -131,19 +130,21 @@
       height: 100%;
     }
 
-    /* Выдвижное меню настроек (закрыто по умолчанию) */
+    /* Выдвижная панель настроек */
     .settings-drawer {
       position: absolute;
-      inset: 0;
-      background: rgba(10, 13, 21, 0.96);
-      backdrop-filter: blur(14px);
+      inset: 0 0 auto 0;
+      background: rgba(15, 19, 30, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 18px;
       z-index: 40;
-      padding: 20px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       transform: translateY(-105%);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90%;
       overflow-y: auto;
     }
 
@@ -153,81 +154,256 @@
 
     .drawer-textarea {
       width: 100%;
-      flex: 1;
-      min-height: 190px;
-      background: #07090e;
+      height: 150px;
+      background: #080b12;
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 13px;
-      line-height: 1.5;
-      resize: none;
+      font-family: inherit;
+      resize: vertical;
       user-select: text;
+      outline: none;
     }
 
     .drawer-textarea:focus {
-      outline: none;
       border-color: #3b82f6;
     }
 
     .speed-btn {
       flex: 1;
-      padding: 10px;
-      border-radius: 12px;
-      background: #161b29;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #1b202e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: #cbd5e1;
-      font-weight: 800;
       font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .speed-btn.active {
-      background: #2563eb;
+      background: #3b82f6;
       border-color: #60a5fa;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(37, 99, 235, 0.45);
     }
 
     .primary-btn {
       width: 100%;
-      padding: 13px 18px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 0.5px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
       border: none;
+      color: #0b0f19;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
-      transition: transform 0.12s ease;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
     }
 
     .primary-btn:active {
       transform: scale(0.97);
     }
 
-    /* Оверлей победителя */
+    /* Оверлей победителя в стиле Tekken */
     .winner-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 9, 14, 0.84);
+      background: rgba(6, 8, 14, 0.88);
       backdrop-filter: blur(8px);
       z-index: 30;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       text-align: center;
+      overflow: hidden;
     }
 
     .winner-overlay.active {
       display: flex;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .winner-bg-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          -22deg,
+          transparent 0px,
+          transparent 34px,
+          rgba(59, 130, 246, 0.14) 34px,
+          rgba(59, 130, 246, 0.14) 37px
+        );
+      opacity: 0.9;
+    }
+
+    .winner-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 24%, rgba(250, 204, 21, 0.55) 0, transparent 4px),
+        radial-gradient(circle at 82% 20%, rgba(59, 130, 246, 0.6) 0, transparent 4px),
+        radial-gradient(circle at 78% 76%, rgba(250, 204, 21, 0.55) 0, transparent 5px),
+        radial-gradient(circle at 22% 80%, rgba(249, 115, 22, 0.5) 0, transparent 4px),
+        radial-gradient(circle at 50% 12%, rgba(250, 204, 21, 0.45) 0, transparent 3px);
+    }
+
+    .tekken-winner-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 340px;
+      background: #12151f;
+      border: 3px solid #facc15;
+      border-radius: 24px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 32px rgba(250, 204, 21, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .tekken-top-stripe {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #facc15;
+      margin-bottom: 14px;
+    }
+
+    .ko-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #facc15;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .winner-avatar-wrap {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: #1b202e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .winner-title-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #60a5fa;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .winner-hp-hero {
+      width: 100%;
+      max-width: 170px;
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.16), rgba(27, 32, 46, 0.95));
+      border: 1.5px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.14);
+    }
+
+    .winner-hp-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #4ade80;
+      line-height: 1.05;
+      margin-bottom: 2px;
+    }
+
+    .winner-hp-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: #bbf7d0;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .winner-stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #1b202e;
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-box-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+
+    .stat-box-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .top-fragger-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      width: 100%;
     }
 
     @keyframes fadeIn {
@@ -273,17 +449,43 @@
       </div>
     </div>
 
-    <!-- Основная арена -->
+    <!-- Основная игровая арена -->
     <div class="arena-wrapper">
-      <canvas id="gameCanvas" width="720" height="1180"></canvas>
+      <canvas id="gameCanvas" width="660" height="1080"></canvas>
 
-      <!-- Оверлей победителя -->
+      <!-- Оверлей победителя в стиле Tekken -->
       <div id="winnerOverlay" class="winner-overlay">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-3">🏆 ПОБЕДИТЕЛЬ РАУНДА</div>
-        <canvas id="winnerAvatarCanvas" width="140" height="140" class="mb-3"></canvas>
-        <div id="winnerName" class="text-3xl font-black text-white mb-1">Волк</div>
-        <div id="winnerStats" class="text-sm font-semibold text-slate-400 mb-6">Фрагов: 5 • Выжил в рубке</div>
-        <button type="button" id="nextRoundBtn" class="primary-btn max-w-[260px]">СЛЕДУЮЩИЙ РАУНД</button>
+        <div class="winner-bg-fx"></div>
+        <div class="winner-sparks"></div>
+        <div id="tekkenWinnerCard" class="tekken-winner-card">
+          <div id="winnerTopStripe" class="tekken-top-stripe"></div>
+          <div class="ko-badge">👑 K.O. • ЧЕМПИОН АРЕНЫ</div>
+          <div class="winner-avatar-wrap">
+            <canvas id="winnerAvatarCanvas" width="118" height="118"></canvas>
+          </div>
+          <div id="winnerName" class="text-3xl font-black text-white leading-tight mb-1">Волк</div>
+          <div id="winnerTitleSub" class="winner-title-sub">ПОБЕДИТЕЛЬ РАУНДА</div>
+          <div class="winner-hp-hero">
+            <div id="winStatHp" class="winner-hp-val">0</div>
+            <div class="winner-hp-lbl">ОСТАТОК ХП</div>
+          </div>
+          <div class="winner-stats-grid">
+            <div class="stat-box">
+              <div id="winStatKills" class="stat-box-val">0</div>
+              <div class="stat-box-lbl">ФРАГИ</div>
+            </div>
+            <div class="stat-box">
+              <div id="winStatTotalKills" class="stat-box-val">0</div>
+              <div class="stat-box-lbl">ВСЕГО</div>
+            </div>
+            <div class="stat-box">
+              <div id="winStatStreak" class="stat-box-val">0</div>
+              <div class="stat-box-lbl">СЕРИЯ</div>
+            </div>
+          </div>
+          <div id="topFraggerLine" class="top-fragger-line hidden"></div>
+          <button type="button" id="nextRoundBtn" class="primary-btn">НОВЫЙ РАУНД</button>
+        </div>
       </div>
 
       <!-- Выдвижная панель настроек (закрыта по умолчанию) -->
@@ -333,17 +535,24 @@
       const nicksTextareaEl = document.getElementById('nicksTextarea');
       const restartBtnEl = document.getElementById('restartBtn');
       const winnerOverlayEl = document.getElementById('winnerOverlay');
+      const tekkenWinnerCardEl = document.getElementById('tekkenWinnerCard');
+      const winnerTopStripeEl = document.getElementById('winnerTopStripe');
       const winnerNameEl = document.getElementById('winnerName');
-      const winnerStatsEl = document.getElementById('winnerStats');
+      const winnerTitleSubEl = document.getElementById('winnerTitleSub');
+      const winStatKillsEl = document.getElementById('winStatKills');
+      const winStatHpEl = document.getElementById('winStatHp');
+      const winStatTotalKillsEl = document.getElementById('winStatTotalKills');
+      const winStatStreakEl = document.getElementById('winStatStreak');
+      const topFraggerLineEl = document.getElementById('topFraggerLine');
       const winnerAvatarCanvas = document.getElementById('winnerAvatarCanvas');
       const nextRoundBtnEl = document.getElementById('nextRoundBtn');
 
       const DEFAULT_NICKS = [
-        'Кобра_77', 'Вихрь', 'ТеньНочи', 'Молот', 'Волк', 'Оникс',
-        'Клинок', 'Ярость', 'Призрак', 'Сумрак', 'Барс', 'Сталь',
-        'Самурай', 'Клык', 'Ворон', 'Легион', 'Зенит', 'Астра',
-        'Берсерк', 'Фантом', 'Валькирия', 'Гром_01', 'Шторм', 'Иней',
-        'Орион', 'Спектр', 'Бастион', 'Титан', 'Сокол', 'Феникс'
+        'Кобра_77', 'Вихрь', 'ТеньНочи', 'Молот', 'Астра', 'Берсерк',
+        'Фантом', 'Валькирия', 'Гром_01', 'Шторм', 'Клык', 'Самурай',
+        'Ворон', 'Сталь', 'Иней', 'Орион', 'Спектр', 'Бастион',
+        'Скиф', 'Рейнджер', 'Атлас', 'Титан', 'Сокол', 'Вега',
+        'Кварц', 'Дракон', 'Легион', 'Зенит', 'Кайзер', 'Феникс'
       ];
 
       const BLOB_COLORS = [
@@ -429,11 +638,18 @@
 
       let roundNumber = 1;
       let reigningChampionNick = null;
+      let playerStats = {};
       let speedMultiplier = 1;
       let elapsed = 0;
       let totalInitial = 0;
-      let screenShake = 0;
       let roundEnded = false;
+
+      function getPlayerStats(nick) {
+        if (!playerStats[nick]) {
+          playerStats[nick] = { totalKills: 0, winStreak: 0 };
+        }
+        return playerStats[nick];
+      }
 
       // Состояние сцены "ФИНАЛЬНЫЙ РАУНД" + Tekken VS карточки
       const finalScene = {
@@ -453,6 +669,7 @@
         if (!keepChampion) {
           roundNumber = 1;
           reigningChampionNick = null;
+          playerStats = {};
         }
 
         const rawLines = nicksTextareaEl.value
@@ -461,9 +678,10 @@
           .filter(Boolean);
         const roster = rawLines.length >= 2 ? rawLines.slice(0, 80) : DEFAULT_NICKS.slice();
 
+        roster.forEach((nick) => getPlayerStats(nick));
+
         totalInitial = roster.length;
         elapsed = 0;
-        screenShake = 0;
         roundEnded = false;
         slashArcs = [];
         shockwaves = [];
@@ -587,7 +805,14 @@
         finalScene.f1 = f1;
         finalScene.f2 = f2;
 
-        // Восстанавливаем обоим 100% FULL HP и выравниваем макс ХП для честного финала
+        // Полностью очищаем эффекты последнего удара перед финальным раундом
+        slashArcs = [];
+        shockwaves = [];
+        particles = [];
+        floatingTexts = [];
+        afterimages = [];
+
+        // Восстанавливаем обоим 100% FULL HP и сбрасываем анимации удара для честного финала
         [f1, f2].forEach((f) => {
           f.maxHp = 120;
           f.hp = 120;
@@ -595,6 +820,10 @@
           f.vy = 0;
           f.hitFlash = 0;
           f.dodgeFlash = 0;
+          f.swingTimer = 0;
+          f.squashX = 1;
+          f.squashY = 1;
+          f.bodyTilt = 0;
           f.attackCd = 0.35;
         });
 
@@ -685,7 +914,6 @@
 
         if (isCrit) {
           spawnFloatText(target.x, target.y - 8, `КРИТ -${dmg}`, '#ef4444', 27);
-          screenShake = Math.max(screenShake, 7);
           sfxCrit();
         } else {
           spawnFloatText(target.x, target.y - 4, `-${dmg}`, '#f59e0b', 21);
@@ -696,7 +924,7 @@
         if (target.hp <= 0) {
           target.alive = false;
           attacker.kills += 1;
-          screenShake = Math.max(screenShake, 10);
+          getPlayerStats(attacker.nick).totalKills += 1;
           spawnBurst(target.x, target.y, target.color, 24, 320);
           spawnShockwave(target.x, target.y, '#ef4444', 110);
           sfxElim();
@@ -871,24 +1099,56 @@
           if (afterimages[i].life <= 0) afterimages.splice(i, 1);
         }
 
-        if (screenShake > 0) {
-          screenShake = Math.max(0, screenShake - rawDt * 32);
-        }
-
         // Проверка победы
         const aliveAfter = fighters.filter((f) => f.alive);
         if (!roundEnded && aliveAfter.length <= 1) {
           roundEnded = true;
           const champ = aliveAfter[0];
+          const topFragger = [...fighters].sort((a, b) => b.kills - a.kills)[0];
+
+          // Обновляем серию побед по всем игрокам
+          Object.keys(playerStats).forEach((nick) => {
+            if (champ && nick === champ.nick) {
+              playerStats[nick].winStreak += 1;
+            } else {
+              playerStats[nick].winStreak = 0;
+            }
+          });
+
           if (champ) {
+            const wasAlreadyChamp = champ.isChamp;
+            const champStats = getPlayerStats(champ.nick);
             reigningChampionNick = champ.nick;
+            const accentColor = wasAlreadyChamp ? '#facc15' : champ.color;
+
+            tekkenWinnerCardEl.style.borderColor = accentColor;
+            tekkenWinnerCardEl.style.boxShadow = `0 20px 50px rgba(0, 0, 0, 0.72), 0 0 34px ${accentColor}44`;
+            winnerTopStripeEl.style.background = accentColor;
+
             winnerNameEl.textContent = champ.nick;
-            winnerStatsEl.textContent = `Фрагов: ${champ.kills} • Осталось ХП: ${Math.ceil(champ.hp)}`;
+            winnerTitleSubEl.textContent = wasAlreadyChamp ? 'АБСОЛЮТНЫЙ ЧЕМПИОН' : 'ПОБЕДИТЕЛЬ РАУНДА';
+            winStatHpEl.textContent = String(Math.ceil(champ.hp));
+            winStatKillsEl.textContent = String(champ.kills);
+            winStatTotalKillsEl.textContent = String(champStats.totalKills);
+            winStatStreakEl.textContent = String(champStats.winStreak);
+
+            if (topFragger && topFragger.id !== champ.id && topFragger.kills > 0) {
+              topFraggerLineEl.textContent = `🔥 Топ-фрагер раунда: ${topFragger.nick} (${topFragger.kills})`;
+              topFraggerLineEl.classList.remove('hidden');
+            } else {
+              topFraggerLineEl.classList.add('hidden');
+            }
+
             drawWinnerAvatar(champ);
             spawnBurst(champ.x, champ.y, champ.color, 32, 340);
           } else {
             winnerNameEl.textContent = 'НИЧЬЯ';
-            winnerStatsEl.textContent = 'Оба пали одновременно';
+            winnerTitleSubEl.textContent = 'ОБА ПАЛИ ОДНОВРЕМЕННО';
+            winStatHpEl.textContent = '0';
+            winStatKillsEl.textContent = '0';
+            winStatTotalKillsEl.textContent = '0';
+            winStatStreakEl.textContent = '0';
+            topFraggerLineEl.classList.add('hidden');
           }
           winnerOverlayEl.classList.add('active');
           sfxVictory();
@@ -1129,12 +1389,12 @@
         ctx.font = '800 14px Inter, sans-serif';
         ctx.fillStyle = '#60a5fa';
         ctx.fillText(fighter.isChamp ? 'ЧЕМПИОН' : 'ПРЕТЕНДЕНТ', textX, y + 128);
-
-        // 3 тёмных блока статов: ФРАГИ, ХП, УРОН
+        // 3 тёмных блока статов: ФРАГИ, ВСЕГО, СЕРИЯ
+        const fStats = getPlayerStats(fighter.nick);
         const stats = [
           { val: String(fighter.kills), lbl: 'ФРАГИ' },
-          { val: String(Math.round(fighter.hp)), lbl: 'ХП' },
-          { val: String(fighter.dmg), lbl: 'УРОН' }
+          { val: String(fStats.totalKills), lbl: 'ВСЕГО' },
+          { val: String(fStats.winStreak), lbl: 'СЕРИЯ' }
         ];
         const boxW = 108;
         const boxH = 74;
@@ -1239,8 +1499,10 @@
 
       function drawWinnerAvatar(champ) {
         const wCtx = winnerAvatarCanvas.getContext('2d');
-        wCtx.clearRect(0, 0, 140, 140);
-        drawBrotatoBody(wCtx, 70, 76, 44, champ.color, 'crown', 1, 'cute', false);
+        wCtx.clearRect(0, 0, 118, 118);
+        wCtx.fillStyle = '#1b202e';
+        wCtx.fillRect(0, 0, 118, 118);
+        drawBrotatoBody(wCtx, 59, 64, 38, champ.color, champ.accessory === 'none' ? 'crown' : champ.accessory, 1, 'cute', false);
       }
 
       function roundRect(c, x, y, w, h, r) {
@@ -1263,10 +1525,6 @@
       function render() {
         ctx.save();
         ctx.clearRect(0, 0, W, H);
-
-        if (screenShake > 0) {
-          ctx.translate((Math.random() - 0.5) * screenShake * 1.8, (Math.random() - 0.5) * screenShake * 1.8);
-        }
 
         // Тонкая квадратная сетка арены
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
