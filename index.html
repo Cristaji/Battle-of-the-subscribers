@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Битва Выживания — Tekken VS Edition (9:16)</title>
+  <title>Битва Выживания — 9:16</title>
   <style>
     :root {
       --bg: #05070e;
@@ -17,7 +17,7 @@
       --muted: #93a0bf;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: radial-gradient(circle at 50% 15%, #141d3a 0%, var(--bg) 78%);
@@ -158,10 +158,9 @@
       padding: 9px 10px;
       font-size: 13px;
       margin-bottom: 10px;
-      user-select: text;
     }
 
-    textarea { height: 120px; resize: vertical; }
+    textarea { height: 125px; resize: vertical; }
 
     .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 
@@ -181,7 +180,7 @@
     .hook-card {
       position: absolute;
       inset: 0;
-      background: rgba(5, 7, 15, 0.84);
+      background: rgba(5, 7, 15, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       flex-direction: column;
@@ -261,7 +260,7 @@
     <div class="hud">
       <div class="hud-top">
         <div class="pill pill-alive">ЖИВЫХ: <span id="aliveTxt">0/0</span></div>
-        <div class="pill pill-phase" id="phaseTxt">ОЖИДАНИЕ</div>
+        <div class="pill pill-phase" id="phaseTxt">ЗАГРУЗКА</div>
         <div class="pill" id="timeTxt">0s</div>
       </div>
       <div class="banner" id="bannerTxt"></div>
@@ -346,6 +345,17 @@
       { name: 'Сталь', color: '#4cc9f0', bladeColor: '#e0fbfc', length: 33 },
       { name: 'Ярость', color: '#ff2a85', bladeColor: '#ff9ebb', length: 35 }
     ];
+
+    function drawRoundRect(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
 
     let audioCtx = null, muted = false;
     function beep(freq, dur, type = 'triangle', vol = 0.055, slide = null) {
@@ -476,12 +486,37 @@
           stepPhase: Math.random() * Math.PI * 2,
           squashX: 1,
           squashY: 1,
+          dodgeCd: 0,
+          dodgeTimer: 0,
+          ghosts: [],
           alive: true
         };
       });
 
       drawer.classList.remove('open');
       beep(380, 0.18, 'triangle', 0.05, 580);
+    }
+
+    function tryDodge(defender, attacker) {
+      if (!defender.alive || defender.dodgeCd > 0 || defender.dodgeTimer > 0) return false;
+      if (Math.random() > 0.25) return false;
+
+      const dx = defender.x - (attacker ? attacker.x : center.x);
+      const dy = defender.y - (attacker ? attacker.y : center.y);
+      const len = Math.hypot(dx, dy) || 1;
+      const perpX = -dy / len;
+      const perpY = dx / len;
+      const side = Math.random() < 0.5 ? 1 : -1;
+
+      defender.dodgeTimer = 0.22;
+      defender.dodgeCd = 1.45;
+      defender.vx = perpX * side * 380 + (dx / len) * 80;
+      defender.vy = perpY * side * 380 + (dy / len) * 80;
+      defender.squashX = 1.25;
+      defender.squashY = 0.78;
+      addFloat(defender.x, defender.y - defender.r - 18, 'УКЛОН!', '#00f5d4', 0.92);
+      beep(720, 0.08, 'sine', 0.04, 980);
+      return true;
     }
 
     function damageFighter(target, amount, attacker, label = 'в бою') {
@@ -551,17 +586,23 @@
       finalScene.pair = alivePair;
       crates = [];
 
+      for (const p of alivePair) {
+        p.hp = p.maxHp;
+        p.dodgeCd = 0;
+        p.dodgeTimer = 0;
+        p.rageTimer = 0;
+        p.flash = 0.2;
+        p.vx = 0;
+        p.vy = 0;
+      }
+
       if (alivePair[0]) {
         alivePair[0].x = center.x - 165;
         alivePair[0].y = center.y;
-        alivePair[0].vx = 0;
-        alivePair[0].vy = 0;
       }
       if (alivePair[1]) {
         alivePair[1].x = center.x + 165;
         alivePair[1].y = center.y;
-        alivePair[1].vx = 0;
-        alivePair[1].vy = 0;
       }
 
       beep(320, 0.25, 'triangle', 0.07, 640);
@@ -669,6 +710,11 @@
 
       for (const f of alive) {
         if (f.cd > 0) f.cd -= sDt;
+        if (f.dodgeCd > 0) f.dodgeCd = Math.max(0, f.dodgeCd - sDt);
+        if (f.dodgeTimer > 0) {
+          f.dodgeTimer = Math.max(0, f.dodgeTimer - sDt);
+          f.ghosts.push({ x: f.x, y: f.y, r: f.r, color: f.st.color, alpha: 0.45 });
+        }
         if (f.rageTimer > 0) f.rageTimer = Math.max(0, f.rageTimer - sDt);
         if (f.shieldTimer > 0) f.shieldTimer = Math.max(0, f.shieldTimer - sDt);
         if (f.flash > 0) f.flash = Math.max(0, f.flash - sDt);
@@ -677,6 +723,11 @@
 
         f.squashX += (1 - f.squashX) * Math.min(1, sDt * 12);
         f.squashY += (1 - f.squashY) * Math.min(1, sDt * 12);
+
+        for (let g = f.ghosts.length - 1; g >= 0; g--) {
+          f.ghosts[g].alpha -= sDt * 2.4;
+          if (f.ghosts[g].alpha <= 0) f.ghosts.splice(g, 1);
+        }
 
         let target = null, bestDist = Infinity;
         for (const other of alive) {
@@ -693,19 +744,21 @@
           goalY = crates[0].y;
         }
 
-        const dx = goalX - f.x;
-        const dy = goalY - f.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const spd = f.spd * (f.rageTimer > 0 ? 1.28 : 1);
+        if (f.dodgeTimer <= 0) {
+          const dx = goalX - f.x;
+          const dy = goalY - f.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const spd = f.spd * (f.rageTimer > 0 ? 1.28 : 1);
 
-        f.vx += ((dx / dist) * spd - f.vx) * Math.min(1, sDt * 4.2);
-        f.vy += ((dy / dist) * spd - f.vy) * Math.min(1, sDt * 4.2);
-        f.stepPhase += sDt * (Math.hypot(f.vx, f.vy) * 0.085);
+          f.vx += ((dx / dist) * spd - f.vx) * Math.min(1, sDt * 4.2);
+          f.vy += ((dy / dist) * spd - f.vy) * Math.min(1, sDt * 4.2);
+          f.stepPhase += sDt * (Math.hypot(f.vx, f.vy) * 0.085);
+        }
 
         f.x += f.vx * sDt;
         f.y += f.vy * sDt;
 
-        if (target && f.cd <= 0) {
+        if (target && f.cd <= 0 && f.dodgeTimer <= 0) {
           const tDist = Math.hypot(target.x - f.x, target.y - f.y);
           const reach = 74 * f.r / 25;
           if (tDist <= reach + target.r) {
@@ -727,11 +780,13 @@
               color: f.st.bladeColor
             });
 
-            damageFighter(target, atkDmg, f);
-            const nx = (target.x - f.x) / (tDist || 1);
-            const ny = (target.y - f.y) / (tDist || 1);
-            target.vx += nx * 195;
-            target.vy += ny * 195;
+            if (!tryDodge(target, f)) {
+              damageFighter(target, atkDmg, f);
+              const nx = (target.x - f.x) / (tDist || 1);
+              const ny = (target.y - f.y) / (tDist || 1);
+              target.vx += nx * 195;
+              target.vy += ny * 195;
+            }
             beep(220, 0.07, 'triangle', 0.04, 105);
           }
         }
@@ -808,6 +863,16 @@
     }
 
     function drawFighter(f) {
+      for (const g of f.ghosts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, g.alpha);
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r * 0.92, 0, Math.PI * 2);
+        ctx.fillStyle = g.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
       const hop = Math.abs(Math.sin(f.stepPhase)) * 5;
       const tilt = Math.max(-0.22, Math.min(0.22, f.vx * 0.0011));
       const recoilOffset = f.hitRecoil * -7;
@@ -924,8 +989,7 @@
       ctx.fillStyle = 'rgba(13, 18, 34, 0.95)';
       ctx.strokeStyle = accentColor;
       ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+      drawRoundRect(cardX, cardY, cardW, cardH, 24);
       ctx.fill();
       ctx.stroke();
 
@@ -959,7 +1023,7 @@
 
       const stats = [
         { val: String(fighter.kills), lbl: 'ФРАГИ' },
-        { val: String(Math.round(fighter.hp)), lbl: 'ХП' },
+        { val: String(Math.round(fighter.hp)), lbl: 'ФУЛЛ ХП' },
         { val: String(Math.round(fighter.dmg)), lbl: 'УРОН' }
       ];
       const pad = 20, gap = 12;
@@ -969,8 +1033,7 @@
       stats.forEach((stItem, idx) => {
         const bx = cardX + pad + idx * (boxW + gap);
         ctx.fillStyle = 'rgba(7, 10, 20, 0.85)';
-        ctx.beginPath();
-        ctx.roundRect(bx, boxY, boxW, boxH, 12);
+        drawRoundRect(bx, boxY, boxW, boxH, 12);
         ctx.fill();
 
         ctx.textAlign = 'center';
@@ -1058,8 +1121,7 @@
       for (const cr of crates) {
         const by = cr.y + Math.sin(cr.bob) * 5;
         ctx.fillStyle = cr.type === 'heal' ? '#22c55e' : cr.type === 'rage' ? '#ff2a85' : '#38bdf8';
-        ctx.beginPath();
-        ctx.roundRect(cr.x - cr.r, by - cr.r, cr.r * 2, cr.r * 2, 8);
+        drawRoundRect(cr.x - cr.r, by - cr.r, cr.r * 2, cr.r * 2, 8);
         ctx.fill();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.5;
@@ -1155,6 +1217,7 @@
     });
 
     document.getElementById('nicksInput').value = DEFAULT_ROSTER.join('\n');
+    startMatch();
     requestAnimationFrame(loop);
   </script>
 </body>
