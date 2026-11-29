@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Битва Выживания Подписчиков — Brotato x Tekken VS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #07090e;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Вертикальный 9:16 контейнер под TikTok / Reels */
+    .stage-container {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100vw;
+      aspect-ratio: 9 / 16;
+      background-color: #07090e;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px 14px;
+      overflow: hidden;
+    }
+
+    @media (max-aspect-ratio: 9/16) {
+      .stage-container {
+        width: 100vw;
+        height: auto;
+        max-height: 100vh;
+        max-height: 100dvh;
+      }
+    }
+
+    /* Верхний чистый HUD */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      background: #111520;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .status-pill .round-label {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .top-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #111520;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .circle-btn:active {
+      transform: scale(0.93);
+    }
+
+    .circle-btn.sound-on {
+      border-color: #3b82f6;
+      background: rgba(30, 58, 138, 0.35);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    /* Поле арены */
+    .arena-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0d1017;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Выдвижное меню настроек (закрыто по умолчанию) */
+    .settings-drawer {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 13, 21, 0.96);
+      backdrop-filter: blur(14px);
+      z-index: 40;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: translateY(-105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .settings-drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 190px;
+      background: #07090e;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: none;
+      user-select: text;
+    }
+
+    .drawer-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .speed-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      background: #161b29;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.45);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Оверлей победителя */
+    .winner-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .winner-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-container">
+    <!-- Верхний HUD -->
+    <div class="top-bar">
+      <div class="status-pill">
+        <span id="aliveText">30 / 30</span>
+        <span class="round-label" id="roundText">Раунд 1</span>
+      </div>
+      <div class="top-buttons">
+        <button type="button" id="soundBtn" class="circle-btn sound-on" title="Звук" aria-label="Звук">
+          <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" id="settingsBtn" class="circle-btn" title="Настройки" aria-label="Настройки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Основная арена -->
+    <div class="arena-wrapper">
+      <canvas id="gameCanvas" width="720" height="1180"></canvas>
+
+      <!-- Оверлей победителя -->
+      <div id="winnerOverlay" class="winner-overlay">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mb-3">🏆 ПОБЕДИТЕЛЬ РАУНДА</div>
+        <canvas id="winnerAvatarCanvas" width="140" height="140" class="mb-3"></canvas>
+        <div id="winnerName" class="text-3xl font-black text-white mb-1">Волк</div>
+        <div id="winnerStats" class="text-sm font-semibold text-slate-400 mb-6">Фрагов: 5 • Выжил в рубке</div>
+        <button type="button" id="nextRoundBtn" class="primary-btn max-w-[260px]">СЛЕДУЮЩИЙ РАУНД</button>
+      </div>
+
+      <!-- Выдвижная панель настроек (закрыта по умолчанию) -->
+      <div id="settingsDrawer" class="settings-drawer">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black tracking-wide text-white">Настройки арены</h2>
+          <button type="button" id="closeSettingsBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">Закрыть</button>
+        </div>
+
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Список участников (по 1 нику на строку)</div>
+        <textarea id="nicksTextarea" class="drawer-textarea"></textarea>
+
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Скорость симуляции</div>
+        <div class="flex gap-2">
+          <button type="button" class="speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="speed-btn" data-speed="1.5">1.5x</button>
+          <button type="button" class="speed-btn" data-speed="2">2x</button>
+        </div>
+
+        <button type="button" id="restartBtn" class="primary-btn mt-1">▶ СТАРТ / РЕСТАРТ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. БАЗОВЫЕ КОНСТАНТЫ И ССЫЛКИ НА DOM
+      // =========================================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const CENTER_X = W / 2;
+      const CENTER_Y = H / 2;
+
+      const aliveTextEl = document.getElementById('aliveText');
+      const roundTextEl = document.getElementById('roundText');
+      const soundBtnEl = document.getElementById('soundBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const settingsBtnEl = document.getElementById('settingsBtn');
+      const settingsDrawerEl = document.getElementById('settingsDrawer');
+      const closeSettingsBtnEl = document.getElementById('closeSettingsBtn');
+      const nicksTextareaEl = document.getElementById('nicksTextarea');
+      const restartBtnEl = document.getElementById('restartBtn');
+      const winnerOverlayEl = document.getElementById('winnerOverlay');
+      const winnerNameEl = document.getElementById('winnerName');
+      const winnerStatsEl = document.getElementById('winnerStats');
+      const winnerAvatarCanvas = document.getElementById('winnerAvatarCanvas');
+      const nextRoundBtnEl = document.getElementById('nextRoundBtn');
+
+      const DEFAULT_NICKS = [
+        'Кобра_77', 'Вихрь', 'ТеньНочи', 'Молот', 'Волк', 'Оникс',
+        'Клинок', 'Ярость', 'Призрак', 'Сумрак', 'Барс', 'Сталь',
+        'Самурай', 'Клык', 'Ворон', 'Легион', 'Зенит', 'Астра',
+        'Берсерк', 'Фантом', 'Валькирия', 'Гром_01', 'Шторм', 'Иней',
+        'Орион', 'Спектр', 'Бастион', 'Титан', 'Сокол', 'Феникс'
+      ];
+
+      const BLOB_COLORS = [
+        '#2563eb', // синий
+        '#16a34a', // зеленый
+        '#ea580c', // оранжевый
+        '#7c3aed', // фиолетовый
+        '#dc2626', // красный
+        '#db2777', // розовый
+        '#0891b2', // бирюзовый
+        '#e2e8f0'  // белый
+      ];
+
+      const ACCESSORIES = ['none', 'horns', 'headband', 'hat'];
+
+      // =========================================================================
+      // 2. WEB AUDIO API (СИНТЕЗ ЗВУКОВ БЕЗ ВНЕШНИХ ФАЙЛОВ)
+      // =========================================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (Ctor) audioCtx = new Ctor();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      function playTone(freq, dur, type, vol, endFreq) {
+        if (!soundEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          if (typeof endFreq === 'number') {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
+          }
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (_) {}
+      }
+
+      function sfxHit() { playTone(210, 0.06, 'triangle', 0.045, 90); }
+      function sfxCrit() { playTone(340, 0.11, 'sawtooth', 0.065, 110); }
+      function sfxDodge() { playTone(540, 0.09, 'sine', 0.045, 920); }
+      function sfxElim() { playTone(180, 0.2, 'sawtooth', 0.075, 48); }
+      function sfxCountdown(finalGo) {
+        if (finalGo) {
+          playTone(880, 0.24, 'triangle', 0.09, 1046);
+        } else {
+          playTone(440, 0.12, 'square', 0.055, 440);
+        }
+      }
+      function sfxVictory() {
+        playTone(523.25, 0.14, 'triangle', 0.08);
+        setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.08), 115);
+        setTimeout(() => playTone(783.99, 0.34, 'triangle', 0.1), 230);
+      }
+
+      // =========================================================================
+      // 3. СОСТОЯНИЕ ИГРЫ И ФИНАЛЬНОГО ЭКРАНА TEKKEN VS
+      // =========================================================================
+      let fighters = [];
+      let slashArcs = [];
+      let shockwaves = [];
+      let particles = [];
+      let floatingTexts = [];
+      let afterimages = [];
+
+      let roundNumber = 1;
+      let reigningChampionNick = null;
+      let speedMultiplier = 1;
+      let elapsed = 0;
+      let totalInitial = 0;
+      let screenShake = 0;
+      let roundEnded = false;
+
+      // Состояние сцены "ФИНАЛЬНЫЙ РАУНД" + Tekken VS карточки
+      const finalScene = {
+        active: false,
+        stage: 'none', // 'banner' | 'cards' | 'countdown' | 'done'
+        timer: 0,
+        countdownVal: 3,
+        lastBeepVal: 4,
+        f1: null,
+        f2: null
+      };
+
+      // =========================================================================
+      // 4. ЗАПУСК РАУНДА И ИНИЦИАЛИЗАЦИЯ БОЙЦОВ
+      // =========================================================================
+      function startRound(keepChampion) {
+        if (!keepChampion) {
+          roundNumber = 1;
+          reigningChampionNick = null;
+        }
+
+        const rawLines = nicksTextareaEl.value
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const roster = rawLines.length >= 2 ? rawLines.slice(0, 80) : DEFAULT_NICKS.slice();
+
+        totalInitial = roster.length;
+        elapsed = 0;
+        screenShake = 0;
+        roundEnded = false;
+        slashArcs = [];
+        shockwaves = [];
+        particles = [];
+        floatingTexts = [];
+        afterimages = [];
+
+        finalScene.active = false;
+        finalScene.stage = 'none';
+        finalScene.timer = 0;
+        finalScene.f1 = null;
+        finalScene.f2 = null;
+
+        winnerOverlayEl.classList.remove('active');
+        settingsDrawerEl.classList.remove('open');
+
+        const padX = 72;
+        const padY = 90;
+
+        fighters = roster.map((nick, idx) => {
+          const isChamp = reigningChampionNick && nick === reigningChampionNick;
+          const color = BLOB_COLORS[idx % BLOB_COLORS.length];
+          const accessory = isChamp ? 'crown' : ACCESSORIES[idx % ACCESSORIES.length];
+          const baseDmg = 22 + (idx % 7); // 22..28 для интереса в карточках
+
+          return {
+            id: idx,
+            nick,
+            color,
+            accessory,
+            isChamp,
+            x: padX + Math.random() * (W - padX * 2),
+            y: padY + Math.random() * (H - padY * 2),
+            vx: (Math.random() - 0.5) * 140,
+            vy: (Math.random() - 0.5) * 140,
+            r: 22,
+            hp: 120,
+            maxHp: 120,
+            dmg: baseDmg,
+            speed: 145 + Math.random() * 25,
+            facing: Math.random() > 0.5 ? 1 : -1,
+            aimAngle: Math.random() * Math.PI * 2,
+            stepPhase: Math.random() * Math.PI * 2,
+            squashX: 1,
+            squashY: 1,
+            bodyTilt: 0,
+            attackCd: 0.3 + Math.random() * 0.4,
+            swingTimer: 0,
+            swingDir: 1,
+            hitFlash: 0,
+            dodgeCd: 0,
+            dodgeFlash: 0,
+            kills: 0,
+            alive: true
+          };
+        });
+
+        updateTopHud();
+      }
+
+      function updateTopHud() {
+        const aliveCount = fighters.filter((f) => f.alive).length;
+        aliveTextEl.textContent = `${aliveCount} / ${totalInitial}`;
+        roundTextEl.textContent = `Раунд ${roundNumber}`;
+      }
+
+      // =========================================================================
+      // 5. ЭФФЕКТЫ: ЧАСТИЦЫ, УДАРНЫЕ КОЛЬЦА, ВСПЛЫВАЮЩИЙ ТЕКСТ
+      // =========================================================================
+      function spawnBurst(x, y, color, count, speed) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.3 + Math.random() * 0.8) * speed;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 3 + Math.random() * 4.5,
+            life: 0.32 + Math.random() * 0.25,
+            maxLife: 0.57,
+            color
+          });
+        }
+      }
+
+      function spawnShockwave(x, y, color, maxR) {
+        shockwaves.push({
+          x,
+          y,
+          r: 14,
+          maxR: maxR || 75,
+          life: 0.28,
+          maxLife: 0.28,
+          color
+        });
+      }
+
+      function spawnFloatText(x, y, text, color, size) {
+        floatingTexts.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y - 24,
+          vy: -58,
+          text,
+          color,
+          size: size || 22,
+          life: 0.72,
+          maxLife: 0.72
+        });
+      }
+
+      // =========================================================================
+      // 6. ЗАПУСК TEKKEN-СЦЕНЫ ФИНАЛЬНОГО РАУНДА (ПРИ 2 ВЫЖИВШИХ)
+      // =========================================================================
+      function triggerFinalVsScene(f1, f2) {
+        finalScene.active = true;
+        finalScene.stage = 'banner';
+        finalScene.timer = 0;
+        finalScene.countdownVal = 3;
+        finalScene.lastBeepVal = 4;
+        finalScene.f1 = f1;
+        finalScene.f2 = f2;
+
+        // Восстанавливаем обоим 100% FULL HP и выравниваем макс ХП для честного финала
+        [f1, f2].forEach((f) => {
+          f.maxHp = 120;
+          f.hp = 120;
+          f.vx = 0;
+          f.vy = 0;
+          f.hitFlash = 0;
+          f.dodgeFlash = 0;
+          f.attackCd = 0.35;
+        });
+
+        // Расставляем дуэлянтов лицом друг к другу в центре арены
+        f1.x = CENTER_X - 150;
+        f1.y = CENTER_Y;
+        f1.facing = 1;
+        f1.aimAngle = 0;
+
+        f2.x = CENTER_X + 150;
+        f2.y = CENTER_Y;
+        f2.facing = -1;
+        f2.aimAngle = Math.PI;
+
+        playTone(320, 0.25, 'sawtooth', 0.06, 640);
+      }
+
+      // =========================================================================
+      // 7. ОБНОВЛЕНИЕ ФИЗИКИ, БОЯ И УКЛОНЕНИЙ
+      // =========================================================================
+      function performAttack(attacker, target) {
+        attacker.swingTimer = 0.24;
+        attacker.swingDir *= -1;
+        attacker.squashX = 1.24;
+        attacker.squashY = 0.8;
+
+        const ang = Math.atan2(target.y - attacker.y, target.x - attacker.x);
+        attacker.aimAngle = ang;
+
+        // Рисуем светящуюся дугу меча
+        slashArcs.push({
+          x: attacker.x + Math.cos(ang) * 16,
+          y: attacker.y + Math.sin(ang) * 16,
+          angle: ang,
+          r: 44,
+          life: 0.16,
+          maxLife: 0.16,
+          color: attacker.color
+        });
+
+        // ПРОВЕРКА УКЛОНЕНИЯ (активна для ВСЕХ и в основном бою, и в финале!)
+        if (target.dodgeCd <= 0 && Math.random() < 0.22) {
+          target.dodgeCd = 1.6;
+          target.dodgeFlash = 0.28;
+
+          // Оставляем призрачный след (afterimage)
+          afterimages.push({
+            x: target.x,
+            y: target.y,
+            r: target.r,
+            color: target.color,
+            life: 0.24,
+            maxLife: 0.24
+          });
+
+          // Резкий рывок в сторону перпендикулярно атаке
+          const side = Math.random() > 0.5 ? 1 : -1;
+          const dashAng = ang + (Math.PI / 2) * side;
+          target.vx = Math.cos(dashAng) * 460;
+          target.vy = Math.sin(dashAng) * 460;
+          target.squashX = 1.3;
+          target.squashY = 0.72;
+
+          spawnFloatText(target.x, target.y - 10, 'УКЛОН!', '#22d3ee', 22);
+          spawnBurst(target.x, target.y, '#22d3ee', 8, 170);
+          sfxDodge();
+          return;
+        }
+
+        // Расчёт урона и крита
+        const isCrit = Math.random() < 0.25;
+        const variance = Math.floor(Math.random() * 5) - 2;
+        const dmg = Math.max(12, Math.round((attacker.dmg + variance) * (isCrit ? 1.45 : 1)));
+
+        target.hp = Math.max(0, target.hp - dmg);
+        target.hitFlash = 0.16;
+        target.squashX = 0.76;
+        target.squashY = 1.26;
+
+        // Отдача / отбрасывание
+        const knock = isCrit ? 320 : 210;
+        target.vx += Math.cos(ang) * knock;
+        target.vy += Math.sin(ang) * knock;
+
+        // Визуальные эффекты удара
+        spawnBurst(target.x, target.y, isCrit ? '#f97316' : attacker.color, isCrit ? 14 : 9, isCrit ? 260 : 190);
+        spawnShockwave(target.x, target.y, isCrit ? '#ea580c' : attacker.color, isCrit ? 88 : 64);
+
+        if (isCrit) {
+          spawnFloatText(target.x, target.y - 8, `КРИТ -${dmg}`, '#ef4444', 27);
+          screenShake = Math.max(screenShake, 7);
+          sfxCrit();
+        } else {
+          spawnFloatText(target.x, target.y - 4, `-${dmg}`, '#f59e0b', 21);
+          sfxHit();
+        }
+
+        // Проверка выбывания
+        if (target.hp <= 0) {
+          target.alive = false;
+          attacker.kills += 1;
+          screenShake = Math.max(screenShake, 10);
+          spawnBurst(target.x, target.y, target.color, 24, 320);
+          spawnShockwave(target.x, target.y, '#ef4444', 110);
+          sfxElim();
+          updateTopHud();
+        }
+      }
+
+      function updateSimulation(rawDt) {
+        if (fighters.length === 0) return;
+
+        // Если активна сцена финального раунда (Tekken VS)
+        if (finalScene.active) {
+          finalScene.timer += rawDt;
+
+          if (finalScene.stage === 'banner' && finalScene.timer >= 1.15) {
+            finalScene.stage = 'cards';
+            finalScene.timer = 0;
+          } else if (finalScene.stage === 'cards' && finalScene.timer >= 2.1) {
+            finalScene.stage = 'countdown';
+            finalScene.timer = 0;
+            finalScene.countdownVal = 3;
+            finalScene.lastBeepVal = 4;
+          } else if (finalScene.stage === 'countdown') {
+            const left = Math.ceil(3 - finalScene.timer);
+            if (left !== finalScene.lastBeepVal && left >= 1) {
+              finalScene.lastBeepVal = left;
+              finalScene.countdownVal = left;
+              sfxCountdown(false);
+            }
+            if (finalScene.timer >= 3.0) {
+              sfxCountdown(true);
+              finalScene.active = false;
+              finalScene.stage = 'done';
+            }
+          }
+          return;
+        }
+
+        const dt = rawDt * speedMultiplier;
+        if (!roundEnded) elapsed += dt;
+
+        const alive = fighters.filter((f) => f.alive);
+
+        // Переход к Tekken VS сцене, когда остались ровно 2 бойца
+        if (!roundEnded && alive.length === 2 && finalScene.stage === 'none') {
+          triggerFinalVsScene(alive[0], alive[1]);
+          return;
+        }
+
+        // Обновление каждого живого бойца
+        const lateGamePull = elapsed > 12 ? Math.min(45, (elapsed - 12) * 3.5) : 0;
+
+        for (const f of alive) {
+          if (f.attackCd > 0) f.attackCd -= dt;
+          if (f.swingTimer > 0) f.swingTimer = Math.max(0, f.swingTimer - dt);
+          if (f.hitFlash > 0) f.hitFlash = Math.max(0, f.hitFlash - dt);
+          if (f.dodgeCd > 0) f.dodgeCd = Math.max(0, f.dodgeCd - dt);
+          if (f.dodgeFlash > 0) f.dodgeFlash = Math.max(0, f.dodgeFlash - dt);
+
+          // Плавный возврат squash & stretch к 1
+          f.squashX += (1 - f.squashX) * Math.min(1, dt * 11);
+          f.squashY += (1 - f.squashY) * Math.min(1, dt * 11);
+
+          // Поиск ближайшего врага
+          let nearest = null;
+          let minDist = Infinity;
+          for (const other of alive) {
+            if (other.id === f.id) continue;
+            const d = Math.hypot(other.x - f.x, other.y - f.y);
+            if (d < minDist) {
+              minDist = d;
+              nearest = other;
+            }
+          }
+
+          if (nearest) {
+            const dx = nearest.x - f.x;
+            const dy = nearest.y - f.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            f.aimAngle = Math.atan2(dy, dx);
+            f.facing = dx >= 0 ? 1 : -1;
+
+            const desiredVx = (dx / dist) * f.speed;
+            const desiredVy = (dy / dist) * f.speed;
+            f.vx += (desiredVx - f.vx) * Math.min(1, dt * 4.5);
+            f.vy += (desiredVy - f.vy) * Math.min(1, dt * 4.5);
+
+            // Удар мечом при сближении
+            if (dist <= f.r * 2 + 24 && f.attackCd <= 0 && !roundEnded) {
+              f.attackCd = 0.68 + Math.random() * 0.22;
+              performAttack(f, nearest);
+            }
+          }
+
+          // Мягкое подталкивание к центру в поздней игре, чтобы не было кемпинга по углам
+          if (lateGamePull > 0) {
+            const cdx = CENTER_X - f.x;
+            const cdy = CENTER_Y - f.y;
+            const cDist = Math.hypot(cdx, cdy) || 1;
+            if (cDist > 120) {
+              f.vx += (cdx / cDist) * lateGamePull * dt * 2.2;
+              f.vy += (cdy / cDist) * lateGamePull * dt * 2.2;
+            }
+          }
+
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+
+          // Границы прямоугольной арены с мягким отскоком
+          const margin = f.r + 14;
+          if (f.x < margin) { f.x = margin; f.vx = Math.abs(f.vx) * 0.6; }
+          if (f.x > W - margin) { f.x = W - margin; f.vx = -Math.abs(f.vx) * 0.6; }
+          if (f.y < margin + 16) { f.y = margin + 16; f.vy = Math.abs(f.vy) * 0.6; }
+          if (f.y > H - margin) { f.y = H - margin; f.vy = -Math.abs(f.vy) * 0.6; }
+
+          // Пружинистый шаг и наклон корпуса при беге
+          const spd = Math.hypot(f.vx, f.vy);
+          f.stepPhase += dt * (4 + spd * 0.045);
+          f.bodyTilt = Math.max(-0.22, Math.min(0.22, f.vx * 0.0012));
+        }
+
+        // Расталкивание бойцов, чтобы не слипались в одну точку
+        for (let i = 0; i < alive.length; i++) {
+          for (let j = i + 1; j < alive.length; j++) {
+            const a = alive[i];
+            const b = alive[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = a.r + b.r + 4;
+            if (dist > 0.001 && dist < minD) {
+              const push = (minD - dist) * 0.5;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.x -= nx * push;
+              a.y -= ny * push;
+              b.x += nx * push;
+              b.y += ny * push;
+            }
+          }
+        }
+
+        // Обновление визуальных эффектов
+        for (let i = slashArcs.length - 1; i >= 0; i--) {
+          slashArcs[i].life -= dt;
+          if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= dt;
+          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 12);
+          if (sw.life <= 0) shockwaves.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vx *= 0.93;
+          pt.vy *= 0.93;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.vy *= 0.94;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+        for (let i = afterimages.length - 1; i >= 0; i--) {
+          afterimages[i].life -= dt;
+          if (afterimages[i].life <= 0) afterimages.splice(i, 1);
+        }
+
+        if (screenShake > 0) {
+          screenShake = Math.max(0, screenShake - rawDt * 32);
+        }
+
+        // Проверка победы
+        const aliveAfter = fighters.filter((f) => f.alive);
+        if (!roundEnded && aliveAfter.length <= 1) {
+          roundEnded = true;
+          const champ = aliveAfter[0];
+          if (champ) {
+            reigningChampionNick = champ.nick;
+            winnerNameEl.textContent = champ.nick;
+            winnerStatsEl.textContent = `Фрагов: ${champ.kills} • Осталось ХП: ${Math.ceil(champ.hp)}`;
+            drawWinnerAvatar(champ);
+            spawnBurst(champ.x, champ.y, champ.color, 32, 340);
+          } else {
+            winnerNameEl.textContent = 'НИЧЬЯ';
+            winnerStatsEl.textContent = 'Оба пали одновременно';
+          }
+          winnerOverlayEl.classList.add('active');
+          sfxVictory();
+        }
+      }
+
+      // =========================================================================
+      // 8. ОТРИСОВКА BROTATO-БОЙЦОВ, МЕЧЕЙ И TEKKEN VS КАРТОЧЕК
+      // =========================================================================
+      function drawBrotatoBody(targetCtx, x, y, r, color, accessory, facing, eyeStyle, isHit) {
+        targetCtx.save();
+        targetCtx.translate(x, y);
+
+        // Тело-капля/шар
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+        targetCtx.fillStyle = isHit ? '#ffffff' : color;
+        targetCtx.fill();
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+        targetCtx.stroke();
+
+        // Аксессуары
+        if (accessory === 'crown') {
+          targetCtx.fillStyle = '#facc15';
+          targetCtx.strokeStyle = '#854d0e';
+          targetCtx.lineWidth = 1.6;
+          targetCtx.beginPath();
+          targetCtx.moveTo(-10, -r + 2);
+          targetCtx.lineTo(-12, -r - 11);
+          targetCtx.lineTo(-4, -r - 5);
+          targetCtx.lineTo(0, -r - 14);
+          targetCtx.lineTo(4, -r - 5);
+          targetCtx.lineTo(12, -r - 11);
+          targetCtx.lineTo(10, -r + 2);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.stroke();
+        } else if (accessory === 'horns') {
+          targetCtx.fillStyle = '#f8fafc';
+          targetCtx.beginPath();
+          targetCtx.moveTo(-11, -r + 4);
+          targetCtx.lineTo(-16, -r - 9);
+          targetCtx.lineTo(-5, -r + 1);
+          targetCtx.fill();
+          targetCtx.beginPath();
+          targetCtx.moveTo(11, -r + 4);
+          targetCtx.lineTo(16, -r - 9);
+          targetCtx.lineTo(5, -r + 1);
+          targetCtx.fill();
+        } else if (accessory === 'headband') {
+          targetCtx.fillStyle = '#ef4444';
+          targetCtx.fillRect(-r + 2, -r * 0.45, (r - 2) * 2, 5);
+        } else if (accessory === 'hat') {
+          targetCtx.fillStyle = '#334155';
+          targetCtx.beginPath();
+          targetCtx.ellipse(0, -r + 2, r * 0.85, 5, 0, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillRect(-r * 0.5, -r - 8, r, 10);
+        }
+
+        // Выразительные глазки Brotato
+        const eyeOffsetX = facing * 3;
+        const eyeY = -2;
+        const eyeSep = 6.5;
+
+        // Белки глаз
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeOffsetX - eyeSep, eyeY, 4.6, 0, Math.PI * 2);
+        targetCtx.arc(eyeOffsetX + eyeSep, eyeY, 4.6, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Зрачки
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.beginPath();
+        targetCtx.arc(eyeOffsetX - eyeSep + facing * 1.4, eyeY, 2.2, 0, Math.PI * 2);
+        targetCtx.arc(eyeOffsetX + eyeSep + facing * 1.4, eyeY, 2.2, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Сердитые брови в бою
+        if (eyeStyle === 'angry') {
+          targetCtx.strokeStyle = '#0f172a';
+          targetCtx.lineWidth = 2.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(eyeOffsetX - eyeSep - 4, eyeY - 6);
+          targetCtx.lineTo(eyeOffsetX - eyeSep + 4, eyeY - 3.5);
+          targetCtx.moveTo(eyeOffsetX + eyeSep + 4, eyeY - 6);
+          targetCtx.lineTo(eyeOffsetX + eyeSep - 4, eyeY - 3.5);
+          targetCtx.stroke();
+        }
+
+        targetCtx.restore();
+      }
+
+      function drawSword(x, y, angle, swingOffset) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + swingOffset);
+
+        // Золотая рукоять и гарда
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(6, -3, 10, 6);
+        ctx.fillRect(14, -9, 4, 18);
+
+        // Серебряный клинок
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(18, -4);
+        ctx.lineTo(44, -2.5);
+        ctx.lineTo(50, 0);
+        ctx.lineTo(44, 2.5);
+        ctx.lineTo(18, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawFighter(f) {
+        const bounce = Math.abs(Math.sin(f.stepPhase)) * 4;
+        const footL = Math.sin(f.stepPhase) * 4.5;
+        const footR = -Math.sin(f.stepPhase) * 4.5;
+
+        // Контактная тень на полу
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(f.x, f.y + f.r + 3, f.r * 0.85, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(f.x, f.y - bounce);
+        ctx.rotate(f.bodyTilt);
+        ctx.scale(f.squashX, f.squashY);
+
+        // Маленькие ножки
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(-7, f.r - 1 + footL * 0.4, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(7, f.r - 1 + footR * 0.4, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Тело Brotato
+        drawBrotatoBody(ctx, 0, 0, f.r, f.color, f.accessory, f.facing, 'angry', f.hitFlash > 0);
+        ctx.restore();
+
+        // Меч в руке с анимацией замаха
+        let swingOffset = 0;
+        if (f.swingTimer > 0) {
+          const p = 1 - f.swingTimer / 0.24;
+          swingOffset = Math.sin(p * Math.PI) * 1.45 * f.swingDir;
+        }
+        drawSword(f.x, f.y - bounce + 2, f.aimAngle, swingOffset);
+
+        // Ник и тонкая полоска ХП сверху
+        const barW = 46;
+        const barH = 5;
+        const barX = f.x - barW / 2;
+        const barY = f.y - f.r - 20;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(barX, barY, barW, barH);
+        const hpRatio = Math.max(0, f.hp / f.maxHp);
+        ctx.fillStyle = hpRatio > 0.35 ? '#22c55e' : '#ef4444';
+        ctx.fillRect(barX, barY, barW * hpRatio, barH);
+
+        ctx.font = '800 13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(7, 9, 14, 0.92)';
+        ctx.strokeText(f.nick, f.x, barY - 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(f.nick, f.x, barY - 6);
+      }
+
+      // Отрисовка одной карточки Tekken VS (как на скрине)
+      function drawTekkenCard(cx, cy, fighter, labelText, slideProgress) {
+        const cardW = 390;
+        const cardH = 270;
+        const x = cx - cardW / 2;
+        const y = cy - cardH / 2;
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, slideProgress * 1.4);
+
+        // Тёмный скруглённый корпус карточки + цветная рамка
+        ctx.fillStyle = '#12151f';
+        ctx.strokeStyle = fighter.color;
+        ctx.lineWidth = 3.5;
+        roundRect(ctx, x, y, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        // Толстая цветная полоса сверху
+        ctx.fillStyle = fighter.color;
+        roundRect(ctx, x + 20, y + 14, cardW - 40, 8, 4);
+        ctx.fill();
+
+        // Круглый аватар с белой обводкой
+        const avX = x + 78;
+        const avY = y + 96;
+        const avR = 40;
+        ctx.beginPath();
+        ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+        ctx.fillStyle = fighter.color;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Милые глазки Brotato на аватаре
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(avX - 10, avY - 2, 7.5, 0, Math.PI * 2);
+        ctx.arc(avX + 10, avY - 2, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(avX - 10, avY - 2, 3.5, 0, Math.PI * 2);
+        ctx.arc(avX + 10, avY - 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Тексты справа от аватара
+        const textX = x + 142;
+        ctx.textAlign = 'left';
+
+        ctx.font = '800 13px Inter, sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(labelText, textX, y + 66);
+
+        ctx.font = '900 30px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(fighter.nick, textX, y + 102);
+
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillText(fighter.isChamp ? 'ЧЕМПИОН' : 'ПРЕТЕНДЕНТ', textX, y + 128);
+
+        // 3 тёмных блока статов: ФРАГИ, ХП, УРОН
+        const stats = [
+          { val: String(fighter.kills), lbl: 'ФРАГИ' },
+          { val: String(Math.round(fighter.hp)), lbl: 'ХП' },
+          { val: String(fighter.dmg), lbl: 'УРОН' }
+        ];
+        const boxW = 108;
+        const boxH = 74;
+        const gap = 12;
+        const startX = x + (cardW - (boxW * 3 + gap * 2)) / 2;
+        const boxY = y + 168;
+
+        stats.forEach((st, i) => {
+          const bx = startX + i * (boxW + gap);
+          ctx.fillStyle = '#1b202e';
+          roundRect(ctx, bx, boxY, boxW, boxH, 14);
+          ctx.fill();
+
+          ctx.textAlign = 'center';
+          ctx.font = '900 26px Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(st.val, bx + boxW / 2, boxY + 38);
+
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(st.lbl, bx + boxW / 2, boxY + 59);
+        });
+
+        ctx.restore();
+      }
+
+      function drawFinalVsOverlay() {
+        // Затемнение арены
+        ctx.fillStyle = 'rgba(6, 8, 14, 0.78)';
+        ctx.fillRect(0, 0, W, H);
+
+        // Диагональные синие линии скорости через центр
+        ctx.save();
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.35)';
+        ctx.lineWidth = 2.5;
+        for (let i = -3; i <= 3; i++) {
+          const offsetY = i * 44;
+          ctx.beginPath();
+          ctx.moveTo(0, CENTER_Y - 190 + offsetY);
+          ctx.lineTo(W, CENTER_Y + 110 + offsetY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if (finalScene.stage === 'banner') {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.font = '900 54px Inter, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(59, 130, 246, 0.8)';
+          ctx.shadowBlur = 24;
+          ctx.fillText('ФИНАЛЬНЫЙ РАУНД', CENTER_X, CENTER_Y);
+          ctx.restore();
+          return;
+        }
+
+        // Карточки финалистов
+        const prog = finalScene.stage === 'cards' ? Math.min(1, finalScene.timer / 0.35) : 1;
+        drawTekkenCard(CENTER_X, CENTER_Y - 295, finalScene.f1, 'ФИНАЛИСТ 1', prog);
+        drawTekkenCard(CENTER_X, CENTER_Y + 295, finalScene.f2, 'ФИНАЛИСТ 2', prog);
+
+        // Центральный красный круг VS с жёлтыми искрами
+        ctx.save();
+        ctx.translate(CENTER_X, CENTER_Y);
+
+        // Лучи-искры
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + finalScene.timer * 0.4;
+          const r1 = 56;
+          const r2 = i % 2 === 0 ? 86 : 74;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          ctx.stroke();
+        }
+
+        // Красный круг с белой обводкой
+        ctx.beginPath();
+        ctx.arc(0, 0, 52, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // Текст VS или обратный отсчёт 3..2..1
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        if (finalScene.stage === 'countdown') {
+          ctx.font = '900 54px Inter, sans-serif';
+          ctx.fillText(String(finalScene.countdownVal), 0, 2);
+        } else {
+          ctx.font = '900 40px Inter, sans-serif';
+          ctx.fillText('VS', 0, 2);
+        }
+        ctx.restore();
+      }
+
+      function drawWinnerAvatar(champ) {
+        const wCtx = winnerAvatarCanvas.getContext('2d');
+        wCtx.clearRect(0, 0, 140, 140);
+        drawBrotatoBody(wCtx, 70, 76, 44, champ.color, 'crown', 1, 'cute', false);
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // =========================================================================
+      // 9. ГЛАВНЫЙ РЕНДЕР СЦЕНЫ
+      // =========================================================================
+      function render() {
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+
+        if (screenShake > 0) {
+          ctx.translate((Math.random() - 0.5) * screenShake * 1.8, (Math.random() - 0.5) * screenShake * 1.8);
+        }
+
+        // Тонкая квадратная сетка арены
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1.5;
+        const grid = 60;
+        for (let x = 0; x <= W; x += grid) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += grid) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Едва заметный круг в центре арены
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, 155, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Ударные кольца
+        for (const sw of shockwaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.7;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Призрачные следы уклонения (afterimages)
+        for (const ai of afterimages) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ai.life / ai.maxLife) * 0.45;
+          ctx.beginPath();
+          ctx.arc(ai.x, ai.y, ai.r, 0, Math.PI * 2);
+          ctx.fillStyle = ai.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Дуги ударов мечей
+        for (const sl of slashArcs) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sl.life / sl.maxLife);
+          ctx.beginPath();
+          ctx.arc(sl.x, sl.y, sl.r, sl.angle - 0.85, sl.angle + 0.85);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Живые бойцы
+        for (const f of fighters) {
+          if (f.alive) drawFighter(f);
+        }
+
+        // Частицы
+        for (const pt of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Всплывающий урон и УКЛОН!
+        ctx.textAlign = 'center';
+        for (const ft of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = `900 ${ft.size}px Inter, sans-serif`;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(7, 9, 14, 0.9)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // Оверлей Tekken VS поверх сцены
+        if (finalScene.active) {
+          drawFinalVsOverlay();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 10. ЦИКЛ АНИМАЦИИ И ОБРАБОТЧИКИ UI
+      // =========================================================================
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateSimulation(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      soundBtnEl.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtnEl.classList.toggle('sound-on', soundEnabled);
+        soundIconOn.classList.toggle('hidden', !soundEnabled);
+        soundIconOff.classList.toggle('hidden', soundEnabled);
+        if (soundEnabled) {
+          ensureAudio();
+          sfxDodge();
+        }
+      });
+
+      settingsBtnEl.addEventListener('click', () => {
+        settingsDrawerEl.classList.toggle('open');
+      });
+
+      closeSettingsBtnEl.addEventListener('click', () => {
+        settingsDrawerEl.classList.remove('open');
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          speedMultiplier = parseFloat(btn.dataset.speed) || 1;
+        });
+      });
+
+      restartBtnEl.addEventListener('click', () => {
+        ensureAudio();
+        startRound(false);
+      });
+
+      nextRoundBtnEl.addEventListener('click', () => {
+        ensureAudio();
+        roundNumber += 1;
+        startRound(true);
+      });
+
+      // Инициализация
+      nicksTextareaEl.value = DEFAULT_NICKS.join('\n');
+      startRound(false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
