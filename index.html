@@ -1,2600 +1,1280 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Битва Выживания Подписчиков — Brotato x Tekken VS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <title>Subscriber Arena — Battle Simulator</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: #07090e;
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    /* Вертикальный 9:16 контейнер под TikTok / Reels */
-    .stage-container {
-      position: relative;
-      height: 100vh;
-      height: 100dvh;
-      max-width: 100vw;
-      aspect-ratio: 9 / 16;
-      background-color: #07090e;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 12px 14px;
-      overflow: hidden;
-    }
-
-    @media (max-aspect-ratio: 9/16) {
-      .stage-container {
-        width: 100vw;
-        height: auto;
-        max-height: 100vh;
-        max-height: 100dvh;
-      }
-    }
-
-    /* Верхний чистый HUD */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      margin-bottom: 10px;
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    .top-buttons {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .circle-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #111520;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .circle-btn:active {
-      transform: scale(0.94);
-    }
-
-    .circle-btn.sound-on {
-      border-color: #3b82f6;
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
-    }
-
-    /* Контейнер арены */
-    .arena-wrapper {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      border-radius: 24px;
-      overflow: hidden;
-      background: #0c0f17;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-    }
-
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Выдвижная панель настроек */
-    .settings-drawer {
-      position: absolute;
-      inset: 0 0 auto 0;
-      background: rgba(15, 19, 30, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 18px;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transform: translateY(-105%);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      max-height: 90%;
-      overflow-y: auto;
-    }
-
-    .settings-drawer.open {
-      transform: translateY(0);
-    }
-
-    .drawer-textarea {
-      width: 100%;
-      height: 150px;
-      background: #080b12;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-family: inherit;
-      resize: vertical;
-      user-select: text;
-      outline: none;
-    }
-
-    .drawer-textarea:focus {
-      border-color: #3b82f6;
-    }
-
-    .speed-btn {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #1b202e;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .speed-btn.active {
-      background: #3b82f6;
-      border-color: #60a5fa;
-      color: #ffffff;
-    }
-
-    .primary-btn {
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      border: none;
-      color: #0b0f19;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
-
-    .primary-btn:hover {
-      filter: brightness(1.06);
-    }
-
-    .primary-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* Переключатель тем локации в настройках */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .theme-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 6px;
-      border-radius: 10px;
-      background: #1b202e;
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-    }
-
-    .theme-btn.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.16);
-      color: #ffffff;
-    }
-
-    .theme-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    /* Плашка выбора любого своего цвета арены */
-    .custom-color-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: #1b202e;
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .custom-color-bar.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .custom-color-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .custom-color-hex {
-      font-size: 12px;
-      font-weight: 800;
-      color: #cbd5e1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-transform: uppercase;
-    }
-
-    .custom-color-input {
-      width: 34px;
-      height: 26px;
-      padding: 0;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-radius: 7px;
-      background: transparent;
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .custom-color-input::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    .custom-color-input::-webkit-color-swatch {
-      border: none;
-      border-radius: 5px;
-    }
-
-    /* Стартовая таблица участников (автостарт без кнопки) */
-    .roster-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 8, 14, 0.9);
-      backdrop-filter: blur(8px);
-      z-index: 28;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .roster-overlay.active {
-      display: flex;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .roster-card {
-      width: 100%;
-      max-height: 92%;
-      background: #12151f;
-      border: 2px solid rgba(56, 189, 248, 0.4);
-      border-radius: 22px;
-      padding: 16px 14px 14px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 26px rgba(56, 189, 248, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow: hidden;
-    }
-
-    .roster-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .roster-title {
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #ffffff;
-      text-transform: uppercase;
-    }
-
-    .roster-timer-badge {
-      font-size: 11px;
-      font-weight: 800;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-
-    .roster-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .roster-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: #1b202e;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 700;
+      background: #090b10;
       color: #f1f5f9;
-      min-width: 0;
-    }
-
-    .roster-chip-left {
+      min-height: 100vh;
       display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .roster-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-    }
-
-    .roster-nick {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .roster-meta {
-      font-size: 10px;
-      font-weight: 800;
-      color: #94a3b8;
-      flex-shrink: 0;
-    }
-
-    .roster-progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .roster-progress-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #38bdf8, #22d3ee);
-      border-radius: 999px;
-      transition: width 0.06s linear;
-    }
-
-    /* Оверлей победителя в стиле Tekken */
-    .winner-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 8, 14, 0.88);
-      backdrop-filter: blur(8px);
-      z-index: 30;
-      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      text-align: center;
-      overflow: hidden;
+      padding: 12px;
+      overflow-x: hidden;
     }
 
-    .winner-overlay.active {
-      display: flex;
-      animation: fadeIn 0.28s ease;
-    }
-
-    .winner-bg-fx {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        repeating-linear-gradient(
-          -22deg,
-          transparent 0px,
-          transparent 34px,
-          rgba(59, 130, 246, 0.14) 34px,
-          rgba(59, 130, 246, 0.14) 37px
-        );
-      opacity: 0.9;
-    }
-
-    .winner-sparks {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle at 18% 24%, rgba(250, 204, 21, 0.55) 0, transparent 4px),
-        radial-gradient(circle at 82% 20%, rgba(59, 130, 246, 0.6) 0, transparent 4px),
-        radial-gradient(circle at 78% 76%, rgba(250, 204, 21, 0.55) 0, transparent 5px),
-        radial-gradient(circle at 22% 80%, rgba(249, 115, 22, 0.5) 0, transparent 4px),
-        radial-gradient(circle at 50% 12%, rgba(250, 204, 21, 0.45) 0, transparent 3px);
-    }
-
-    .tekken-winner-card {
-      position: relative;
-      z-index: 2;
+    /* Top Control Bar (Outside Canvas so it never enters recorded video) */
+    .top-bar {
       width: 100%;
-      max-width: 340px;
-      background: #12151f;
-      border: 3px solid #facc15;
-      border-radius: 24px;
-      padding: 18px 18px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 32px rgba(250, 204, 21, 0.22);
+      max-width: 440px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #131722;
+      border: 1px solid #23293a;
+      border-radius: 12px;
+      padding: 8px 12px;
     }
 
-    @keyframes cardPop {
-      from { opacity: 0; transform: scale(0.92) translateY(14px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .tekken-top-stripe {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #facc15;
-      margin-bottom: 14px;
-    }
-
-    .ko-badge {
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      color: #facc15;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      margin-bottom: 14px;
     }
 
-    .winner-avatar-wrap {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      border: 4px solid #ffffff;
-      background: #1b202e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      margin-bottom: 12px;
-      overflow: hidden;
+    .btn:active {
+      transform: scale(0.96);
     }
 
-    .winner-title-sub {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #60a5fa;
-      text-transform: uppercase;
-      margin-bottom: 12px;
+    .btn-start {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
     }
 
-    .winner-hp-hero {
-      width: 100%;
-      max-width: 170px;
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.16), rgba(27, 32, 46, 0.95));
-      border: 1.5px solid rgba(34, 197, 94, 0.45);
-      border-radius: 16px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.14);
+    .btn-rec {
+      background: #1e2536;
+      color: #e2e8f0;
+      border: 1px solid #334155;
     }
 
-    .winner-hp-val {
-      font-size: 32px;
-      font-weight: 900;
-      color: #4ade80;
-      line-height: 1.05;
-      margin-bottom: 2px;
+    .btn-rec.recording {
+      background: #dc2626;
+      color: #fff;
+      border-color: #ef4444;
+      animation: pulseRec 1.2s infinite;
     }
 
-    .winner-hp-lbl {
-      font-size: 10px;
-      font-weight: 800;
-      color: #bbf7d0;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
     }
 
-    .winner-stats-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: #1b202e;
-      border-radius: 14px;
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .stat-box-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.1;
-      margin-bottom: 3px;
-    }
-
-    .stat-box-lbl {
-      font-size: 10px;
-      font-weight: 700;
-      color: #94a3b8;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .top-fragger-line {
-      font-size: 12px;
-      font-weight: 700;
+    .btn-settings {
+      background: #1e2536;
       color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 12px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      width: 100%;
+      border: 1px solid #334155;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .btn-rec.recording .rec-dot {
+      background: #fff;
+    }
+
+    /* Arena Wrapper (9:16 Shorts Aspect Ratio) */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      border: 2px solid #1e2638;
+      background: #0d111a;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Settings Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #141926;
+      border: 1px solid #28324a;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-card h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: #0d111a;
+      border: 1px solid #2b354d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #f1f5f9;
+      font-size: 13px;
+    }
+
+    .field textarea {
+      height: 120px;
+      resize: vertical;
+      font-family: monospace;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    /* Save Recording Prompt */
+    .save-box {
+      text-align: center;
+    }
+
+    .save-box p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .save-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
     }
   </style>
 </head>
 <body>
-  <div class="stage-container">
-    <!-- Верхние кнопки управления (вне зоны записи арены) -->
-    <div class="top-bar">
-      <div class="top-buttons">
-        <button type="button" id="replayRoundBtn" class="circle-btn" title="Перезаписать текущий раунд" aria-label="Перезаписать текущий раунд">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-        </button>
-        <button type="button" id="soundBtn" class="circle-btn sound-on" title="Звук" aria-label="Звук">
-          <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="soundIconOff" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-        <button type="button" id="settingsBtn" class="circle-btn" title="Настройки" aria-label="Настройки">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="4" y1="21" x2="4" y2="14"></line>
-            <line x1="4" y1="10" x2="4" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12" y2="3"></line>
-            <line x1="20" y1="21" x2="20" y2="16"></line>
-            <line x1="20" y1="12" x2="20" y2="3"></line>
-            <line x1="1" y1="14" x2="7" y2="14"></line>
-            <line x1="9" y1="8" x2="15" y2="8"></line>
-            <line x1="17" y1="16" x2="23" y2="16"></line>
-          </svg>
-        </button>
+
+  <!-- Top Controls -->
+  <div class="top-bar">
+    <button id="btnStart" class="btn btn-start">▶ Start Round</button>
+    <button id="btnRec" class="btn btn-rec" title="Manual Record Toggle">
+      <span class="rec-dot"></span>
+      <span id="recLabel">REC</span>
+    </button>
+    <button id="btnSettings" class="btn btn-settings">⚙ Settings</button>
+  </div>
+
+  <!-- 9:16 Canvas Stage (Internal 1080x1920 for crisp Shorts video) -->
+  <div class="stage-wrapper">
+    <canvas id="arenaCanvas" width="1080" height="1920"></canvas>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>
+        <span>Arena Settings</span>
+        <button id="closeSettingsX" class="btn btn-danger" style="padding: 4px 10px;">✕</button>
+      </h2>
+
+      <div class="field">
+        <label>Top Hook Title</label>
+        <input type="text" id="inpHook" value="30 NICKNAMES ENTER — 1 SURVIVES!" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Round Number</label>
+          <input type="number" id="inpRound" value="1" min="1" />
+        </div>
+        <div class="field">
+          <label>Battle Speed</label>
+          <select id="inpSpeed">
+            <option value="0.8">0.8x (Cinematic)</option>
+            <option value="1" selected>1.0x (Normal)</option>
+            <option value="1.35">1.35x (Fast Shorts)</option>
+            <option value="1.75">1.75x (Turbo)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Arena Theme</label>
+          <select id="inpTheme">
+            <option value="cyber" selected>Cyber Dark Blue</option>
+            <option value="crimson">Crimson Blood Ring</option>
+            <option value="emerald">Toxic Emerald</option>
+            <option value="gold">Champions Gold</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Starting HP</label>
+          <input type="number" id="inpHp" value="100" min="30" max="500" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkAutoRec" checked />
+        Auto-record every round & ask to save 2s after victory
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chkSound" checked />
+        Realistic Sword & Dodge Sound Effects
+      </label>
+
+      <div class="field">
+        <label>Nicknames List (one per line, up to 30)</label>
+        <textarea id="inpNames"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCancelSettings" class="btn btn-danger">Cancel</button>
+        <button id="btnSaveSettings" class="btn btn-primary">Apply & Restart</button>
       </div>
     </div>
+  </div>
 
-    <!-- Основная игровая арена -->
-    <div class="arena-wrapper" id="arenaWrapper">
-      <canvas id="gameCanvas" width="660" height="1080"></canvas>
-
-      <!-- Стартовая таблица со списком участников (автостарт без кнопки) -->
-      <div id="rosterOverlay" class="roster-overlay">
-        <div class="roster-card">
-          <div class="roster-header">
-            <div id="rosterTitle" class="roster-title">РАУНД 1 • УЧАСТНИКИ</div>
-            <div id="rosterTimerText" class="roster-timer-badge">СТАРТ: 3с</div>
-          </div>
-          <div id="rosterGrid" class="roster-grid"></div>
-          <div class="roster-progress-track">
-            <div id="rosterBarFill" class="roster-progress-fill"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Оверлей победителя в стиле Tekken -->
-      <div id="winnerOverlay" class="winner-overlay">
-        <div class="winner-bg-fx"></div>
-        <div class="winner-sparks"></div>
-        <div id="tekkenWinnerCard" class="tekken-winner-card">
-          <div id="winnerTopStripe" class="tekken-top-stripe"></div>
-          <div class="ko-badge">👑 K.O. • ЧЕМПИОН АРЕНЫ</div>
-          <div class="winner-avatar-wrap">
-            <canvas id="winnerAvatarCanvas" width="118" height="118"></canvas>
-          </div>
-          <div id="winnerName" class="text-3xl font-black text-white leading-tight mb-1">Волк</div>
-          <div id="winnerTitleSub" class="winner-title-sub">ПОБЕДИТЕЛЬ РАУНДА</div>
-          <div class="winner-hp-hero">
-            <div id="winStatHp" class="winner-hp-val">0</div>
-            <div class="winner-hp-lbl">ОСТАТОК ХП</div>
-          </div>
-          <div class="winner-stats-grid">
-            <div class="stat-box">
-              <div id="winStatKills" class="stat-box-val">0</div>
-              <div class="stat-box-lbl">ФРАГИ</div>
-            </div>
-            <div class="stat-box">
-              <div id="winStatTotalKills" class="stat-box-val">0</div>
-              <div class="stat-box-lbl">ВСЕГО</div>
-            </div>
-            <div class="stat-box">
-              <div id="winStatStreak" class="stat-box-val">0</div>
-              <div class="stat-box-lbl">СЕРИЯ</div>
-            </div>
-          </div>
-          <div id="topFraggerLine" class="top-fragger-line hidden"></div>
-          <button type="button" id="nextRoundBtn" class="primary-btn">НОВЫЙ РАУНД</button>
-        </div>
-      </div>
-
-      <!-- Выдвижная панель настроек (закрыта по умолчанию) -->
-      <div id="settingsDrawer" class="settings-drawer">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-black tracking-wide text-white">Настройки арены</h2>
-          <button type="button" id="closeSettingsBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">Закрыть</button>
-        </div>
-
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Список участников (по 1 нику на строку)</div>
-        <textarea id="nicksTextarea" class="drawer-textarea"></textarea>
-
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Скорость симуляции</div>
-        <div class="flex gap-2">
-          <button type="button" class="speed-btn active" data-speed="1">1x</button>
-          <button type="button" class="speed-btn" data-speed="1.5">1.5x</button>
-          <button type="button" class="speed-btn" data-speed="2">2x</button>
-        </div>
-
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Цвет локации</div>
-        <div class="theme-grid">
-          <button type="button" class="theme-btn active" data-theme="classic">
-            <span class="theme-dot" style="background:#3b82f6"></span>Классика
-          </button>
-          <button type="button" class="theme-btn" data-theme="cyber">
-            <span class="theme-dot" style="background:#ec4899"></span>Киберпанк
-          </button>
-          <button type="button" class="theme-btn" data-theme="volcano">
-            <span class="theme-dot" style="background:#f97316"></span>Вулкан
-          </button>
-          <button type="button" class="theme-btn" data-theme="toxic">
-            <span class="theme-dot" style="background:#22c55e"></span>Токсик
-          </button>
-          <button type="button" class="theme-btn" data-theme="glacier">
-            <span class="theme-dot" style="background:#38bdf8"></span>Ледник
-          </button>
-          <button type="button" class="theme-btn" data-theme="colosseum">
-            <span class="theme-dot" style="background:#eab308"></span>Колизей
-          </button>
-        </div>
-
-        <label class="custom-color-bar" id="customColorBar" for="customColorInput">
-          <span class="text-xs font-extrabold text-slate-200">🎨 Свой цвет арены</span>
-          <span class="custom-color-right">
-            <span class="custom-color-hex" id="customColorHex">#3B82F6</span>
-            <input type="color" id="customColorInput" class="custom-color-input" value="#3b82f6" aria-label="Выбрать свой цвет арены" />
-          </span>
-        </label>
-
-        <button type="button" id="restartBtn" class="primary-btn mt-1">▶ СТАРТ / РЕСТАРТ</button>
+  <!-- Save Video Confirmation Modal -->
+  <div id="saveModal" class="modal-backdrop">
+    <div class="modal-card save-box">
+      <h2 style="justify-content: center;">🎬 Battle Recording Ready</h2>
+      <p id="saveInfoText">Round recording finished cleanly. Do you want to save the video file to your device?</p>
+      <div class="save-buttons">
+        <button id="btnDiscardVideo" class="btn btn-danger">Don't Save</button>
+        <button id="btnDownloadVideo" class="btn btn-start">⬇ Save Video</button>
       </div>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    // ==========================================
+    // 1. DEFAULT DATA & STATE
+    // ==========================================
+    const DEFAULT_NAMES = [
+      "Vexor", "Kairox", "ShadowPulse", "Blaze99", "RiftWalker",
+      "ZeroCool", "NoxByte", "ApexDrift", "Frostbite", "HexWolf",
+      "NovaStrike", "GrimReaperX", "VoltRunner", "Cinder", "PixelFang",
+      "DarkMatter", "EchoViper", "SteelCore", "TurboSloth", "GhostSignal",
+      "MagmaKid", "WraithOne", "StaticFox", "IronClaw", "PulseBreaker",
+      "LunarEdge", "CobaltRage", "DriftKing", "SilentSpark", "OmegaKoi"
+    ];
 
-      // =========================================================================
-      // 1. БАЗОВЫЕ КОНСТАНТЫ И ССЫЛКИ НА DOM
-      // =========================================================================
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
-      const arenaWrapperEl = document.getElementById('arenaWrapper');
-      const W = canvas.width;
-      const H = canvas.height;
-      const ARENA_TOP = 84;
-      const CENTER_X = W / 2;
-      const CENTER_Y = H / 2;
-      const PLAY_CENTER_Y = ARENA_TOP + (H - ARENA_TOP) / 2;
+    const THEMES = {
+      cyber:   { bg: "#090d16", ring: "#1e293b", border: "#38bdf8", glow: "rgba(56, 189, 248, 0.28)" },
+      crimson: { bg: "#14080c", ring: "#2a1218", border: "#f43f5e", glow: "rgba(244, 63, 94, 0.28)" },
+      emerald: { bg: "#07130e", ring: "#112920", border: "#10b981", glow: "rgba(16, 185, 129, 0.28)" },
+      gold:    { bg: "#141007", ring: "#292111", border: "#fbbf24", glow: "rgba(251, 191, 36, 0.32)" }
+    };
 
-      const replayRoundBtnEl = document.getElementById('replayRoundBtn');
-      const soundBtnEl = document.getElementById('soundBtn');
-      const soundIconOn = document.getElementById('soundIconOn');
-      const soundIconOff = document.getElementById('soundIconOff');
-      const settingsBtnEl = document.getElementById('settingsBtn');
-      const settingsDrawerEl = document.getElementById('settingsDrawer');
-      const closeSettingsBtnEl = document.getElementById('closeSettingsBtn');
-      const nicksTextareaEl = document.getElementById('nicksTextarea');
-      const customColorBarEl = document.getElementById('customColorBar');
-      const customColorInputEl = document.getElementById('customColorInput');
-      const customColorHexEl = document.getElementById('customColorHex');
-      const restartBtnEl = document.getElementById('restartBtn');
-      const rosterOverlayEl = document.getElementById('rosterOverlay');
-      const rosterTitleEl = document.getElementById('rosterTitle');
-      const rosterTimerTextEl = document.getElementById('rosterTimerText');
-      const rosterGridEl = document.getElementById('rosterGrid');
-      const rosterBarFillEl = document.getElementById('rosterBarFill');
-      const winnerOverlayEl = document.getElementById('winnerOverlay');
-      const tekkenWinnerCardEl = document.getElementById('tekkenWinnerCard');
-      const winnerTopStripeEl = document.getElementById('winnerTopStripe');
-      const winnerNameEl = document.getElementById('winnerName');
-      const winnerTitleSubEl = document.getElementById('winnerTitleSub');
-      const winStatKillsEl = document.getElementById('winStatKills');
-      const winStatHpEl = document.getElementById('winStatHp');
-      const winStatTotalKillsEl = document.getElementById('winStatTotalKills');
-      const winStatStreakEl = document.getElementById('winStatStreak');
-      const topFraggerLineEl = document.getElementById('topFraggerLine');
-      const winnerAvatarCanvas = document.getElementById('winnerAvatarCanvas');
-      const nextRoundBtnEl = document.getElementById('nextRoundBtn');
+    const config = {
+      hook: "30 NICKNAMES ENTER — 1 SURVIVES!",
+      round: 1,
+      speed: 1,
+      theme: "cyber",
+      maxHp: 100,
+      autoRecord: true,
+      soundEnabled: true,
+      names: [...DEFAULT_NAMES]
+    };
 
-      const ARENA_THEMES = {
-        classic: {
-          bg: '#0c0f17',
-          border: 'rgba(255, 255, 255, 0.08)',
-          grid: 'rgba(255, 255, 255, 0.04)',
-          ring: 'rgba(255, 255, 255, 0.07)',
-          glow: 'rgba(59, 130, 246, 0.06)',
-          accent: '#3b82f6'
-        },
-        cyber: {
-          bg: '#11091f',
-          border: 'rgba(236, 72, 153, 0.35)',
-          grid: 'rgba(236, 72, 153, 0.08)',
-          ring: 'rgba(34, 211, 238, 0.16)',
-          glow: 'rgba(236, 72, 153, 0.12)',
-          accent: '#ec4899'
-        },
-        volcano: {
-          bg: '#190b08',
-          border: 'rgba(249, 115, 22, 0.35)',
-          grid: 'rgba(249, 115, 22, 0.08)',
-          ring: 'rgba(239, 68, 68, 0.18)',
-          glow: 'rgba(249, 115, 22, 0.12)',
-          accent: '#f97316'
-        },
-        toxic: {
-          bg: '#08150d',
-          border: 'rgba(34, 197, 94, 0.32)',
-          grid: 'rgba(34, 197, 94, 0.07)',
-          ring: 'rgba(74, 222, 128, 0.16)',
-          glow: 'rgba(34, 197, 94, 0.1)',
-          accent: '#22c55e'
-        },
-        glacier: {
-          bg: '#081421',
-          border: 'rgba(56, 189, 248, 0.35)',
-          grid: 'rgba(56, 189, 248, 0.08)',
-          ring: 'rgba(125, 211, 252, 0.18)',
-          glow: 'rgba(56, 189, 248, 0.11)',
-          accent: '#38bdf8'
-        },
-        colosseum: {
-          bg: '#17130a',
-          border: 'rgba(234, 179, 8, 0.34)',
-          grid: 'rgba(234, 179, 8, 0.07)',
-          ring: 'rgba(250, 204, 21, 0.16)',
-          glow: 'rgba(234, 179, 8, 0.1)',
-          accent: '#eab308'
+    let championsHistory = [];
+    let fighters = [];
+    let particles = [];
+    let floatingTexts = [];
+    let roundState = "idle"; // idle | fighting | vs_intro | finale | victory
+    let vsTimer = 0;
+    let winnerFighter = null;
+    let postVictoryTimer = null;
+    let lastTime = performance.now();
+
+    const canvas = document.getElementById("arenaCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Arena Geometry (1080x1920)
+    const ARENA = {
+      cx: 540,
+      cy: 980,
+      radius: 470
+    };
+
+    // ==========================================
+    // 2. REALISTIC WEB AUDIO SYNTHESIZER
+    // ==========================================
+    let audioCtx = null;
+    let masterGain = null;
+    let mediaAudioDest = null;
+    let noiseBuffer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        // Compressor prevents clipping during chaotic 30-fighter clashes
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.15;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.75;
+
+        mediaAudioDest = audioCtx.createMediaStreamDestination();
+
+        compressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        masterGain.connect(mediaAudioDest);
+
+        // Pre-build 1.5s white noise buffer for metallic ring & air whoosh
+        const bufferSize = audioCtx.sampleRate * 1.5;
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
         }
-      };
-
-      const DEFAULT_NICKS = [
-        'Кобра_77', 'Вихрь', 'ТеньНочи', 'Молот', 'Волк', 'Оникс',
-        'Клинок', 'Сталь', 'Ярость', 'Клык', 'Самурай', 'Призрак',
-        'Шторм', 'Сумрак', 'Барс', 'Ворон', 'Легион', 'Зенит',
-        'Искра', 'Фантом', 'Гром', 'Вектор', 'Атлас', 'Титан',
-        'Сокол', 'Рубин', 'Комета', 'Магнум', 'Рейдер', 'Снайпер'
-      ];
-
-      const BLOB_COLORS = [
-        '#3b82f6', '#22c55e', '#f97316', '#06b6d4', '#a855f7',
-        '#ef4444', '#ec4899', '#eab308', '#14b8a6', '#6366f1',
-        '#ea580c', '#0ea5e9', '#10b981', '#f43f5e', '#8b5cf6'
-      ];
-
-      const ACCESSORIES = ['none', 'horns', 'headband', 'cap', 'halo', 'mohawk'];
-
-      // Единые равные боевые параметры для всех участников
-      const EQUAL_STATS = {
-        maxHp: 120,
-        dmg: 25,
-        speed: 155,
-        attackCd: 0.75,
-        dodgeChance: 0.22,
-        dodgeCd: 1.6,
-        critChance: 0.25,
-        critMult: 1.45
-      };
-
-      let currentThemeKey = 'classic';
-      let currentTheme = ARENA_THEMES.classic;
-      let soundEnabled = true;
-      let audioCtx = null;
-      let masterLimiter = null;
-      let noiseBuffer = null;
-      let speedMultiplier = 1;
-      let roundNumber = 1;
-      let reigningChampionNick = null;
-      let roundEnded = false;
-
-      // Сквозная статистика игроков между раундами
-      const playerStats = new Map();
-      // Снимок состояния перед стартом текущего раунда для чистой перезаписи
-      let roundSnapshot = {
-        reigningChampionNick: null,
-        stats: new Map()
-      };
-
-      function getPlayerStats(nick) {
-        if (!playerStats.has(nick)) {
-          playerStats.set(nick, { totalKills: 0, winStreak: 0 });
-        }
-        return playerStats.get(nick);
+        window.__arenaCompressor = compressor;
       }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
 
-      function saveRoundSnapshot() {
-        const clonedStats = new Map();
-        playerStats.forEach((val, key) => {
-          clonedStats.set(key, { totalKills: val.totalKills, winStreak: val.winStreak });
-        });
-        roundSnapshot = {
-          reigningChampionNick,
-          stats: clonedStats
+    function getAudioOut() {
+      initAudio();
+      return window.__arenaCompressor;
+    }
+
+    // Realistic Sword Clash (Metallic harmonics + steel scrape + punch)
+    function playSwordHit(isCrit = false) {
+      if (!config.soundEnabled) return;
+      const out = getAudioOut();
+      const now = audioCtx.currentTime;
+      const pitchVar = 0.92 + Math.random() * 0.18;
+
+      // 1. Metallic Steel Ring (Inharmonic FM/Triangle partials)
+      const partials = isCrit ? [1180, 1790, 2640, 3890] : [1320, 2050, 3120];
+      partials.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = idx % 2 === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq * pitchVar, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * pitchVar * 0.96, now + (isCrit ? 0.35 : 0.18));
+
+        const vol = (isCrit ? 0.18 : 0.11) / (idx + 1);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + (isCrit ? 0.36 : 0.19));
+
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      });
+
+      // 2. High-frequency Steel Scrape (Bandpass Noise)
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(3400 * pitchVar, now);
+      filter.Q.value = 3.2;
+
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(isCrit ? 0.25 : 0.14, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(out);
+      noise.start(now);
+      noise.stop(now + 0.1);
+
+      // 3. Heavy Body/Impact Thud
+      const thud = audioCtx.createOscillator();
+      const tGain = audioCtx.createGain();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(isCrit ? 150 : 120, now);
+      thud.frequency.exponentialRampToValueAtTime(38, now + (isCrit ? 0.18 : 0.11));
+
+      tGain.gain.setValueAtTime(isCrit ? 0.38 : 0.2, now);
+      tGain.gain.exponentialRampToValueAtTime(0.001, now + (isCrit ? 0.19 : 0.12));
+
+      thud.connect(tGain);
+      tGain.connect(out);
+      thud.start(now);
+      thud.stop(now + 0.2);
+    }
+
+    // Realistic Air Dodge Whoosh (Filtered aerodynamic sweep, zero 8-bit beep)
+    function playDodgeWhoosh() {
+      if (!config.soundEnabled) return;
+      const out = getAudioOut();
+      const now = audioCtx.currentTime;
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 1.8;
+      filter.frequency.setValueAtTime(320, now);
+      filter.frequency.exponentialRampToValueAtTime(1450, now + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.18);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(out);
+      noise.start(now);
+      noise.stop(now + 0.2);
+    }
+
+    // Elimination Heavy Boom
+    function playElimination() {
+      if (!config.soundEnabled) return;
+      const out = getAudioOut();
+      const now = audioCtx.currentTime;
+
+      const sub = audioCtx.createOscillator();
+      const sGain = audioCtx.createGain();
+      sub.type = "triangle";
+      sub.frequency.setValueAtTime(110, now);
+      sub.frequency.exponentialRampToValueAtTime(28, now + 0.35);
+
+      sGain.gain.setValueAtTime(0.42, now);
+      sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+      sub.connect(sGain);
+      sGain.connect(out);
+      sub.start(now);
+      sub.stop(now + 0.38);
+    }
+
+    // Cinematic 1v1 VS Horn/Impact
+    function playVsStinger() {
+      if (!config.soundEnabled) return;
+      const out = getAudioOut();
+      const now = audioCtx.currentTime;
+
+      [110, 164.81, 220].forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+
+        const lpf = audioCtx.createBiquadFilter();
+        lpf.type = "lowpass";
+        lpf.frequency.setValueAtTime(900, now);
+        lpf.frequency.exponentialRampToValueAtTime(240, now + 0.75);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+
+        osc.connect(lpf);
+        lpf.connect(gain);
+        gain.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      });
+    }
+
+    // Victory Fanfare
+    function playVictorySound() {
+      if (!config.soundEnabled) return;
+      const out = getAudioOut();
+      const now = audioCtx.currentTime;
+      const notes = [261.63, 329.63, 392.0, 523.25];
+
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.09;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.2, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(t);
+        osc.stop(t + 0.68);
+      });
+    }
+
+    // ==========================================
+    // 3. BULLETPROOF CANVAS VIDEO RECORDER
+    // ==========================================
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let pendingBlob = null;
+    let pendingExt = "webm";
+    let isRecording = false;
+
+    const btnRec = document.getElementById("btnRec");
+    const recLabel = document.getElementById("recLabel");
+    const saveModal = document.getElementById("saveModal");
+
+    function getSupportedMimeType() {
+      const candidates = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      for (const type of candidates) {
+        if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
+          return type;
+        }
+      }
+      return "";
+    }
+
+    function startRecording() {
+      if (isRecording) return;
+      try {
+        initAudio();
+        recordedChunks = [];
+        pendingBlob = null;
+
+        const canvasStream = canvas.captureStream(60);
+        const combinedTracks = [...canvasStream.getVideoTracks()];
+
+        if (mediaAudioDest && mediaAudioDest.stream) {
+          const audioTracks = mediaAudioDest.stream.getAudioTracks();
+          if (audioTracks.length > 0) {
+            combinedTracks.push(audioTracks[0]);
+          }
+        }
+
+        const fullStream = new MediaStream(combinedTracks);
+        const mimeType = getSupportedMimeType();
+        pendingExt = mimeType.includes("mp4") ? "mp4" : "webm";
+
+        const options = mimeType
+          ? { mimeType, videoBitsPerSecond: 6_000_000 }
+          : { videoBitsPerSecond: 6_000_000 };
+
+        mediaRecorder = new MediaRecorder(fullStream, options);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            recordedChunks.push(event.data);
+          }
         };
-      }
 
-      function replayCurrentRound() {
-        reigningChampionNick = roundSnapshot.reigningChampionNick;
-        playerStats.clear();
-        roundSnapshot.stats.forEach((val, key) => {
-          playerStats.set(key, { totalKills: val.totalKills, winStreak: val.winStreak });
+        mediaRecorder.onstop = () => {
+          isRecording = false;
+          updateRecButtonUI();
+
+          if (recordedChunks.length > 0) {
+            pendingBlob = new Blob(recordedChunks, {
+              type: mimeType || "video/webm"
+            });
+            const sizeMb = (pendingBlob.size / (1024 * 1024)).toFixed(1);
+            document.getElementById("saveInfoText").textContent =
+              `Round #${config.round} recording finished (${sizeMb} MB, .${pendingExt}). Save video now?`;
+            saveModal.classList.add("open");
+          }
+        };
+
+        // Timeslice 250ms prevents empty buffers on stop
+        mediaRecorder.start(250);
+        isRecording = true;
+        updateRecButtonUI();
+      } catch (err) {
+        console.error("Recording failed to start:", err);
+        isRecording = false;
+        updateRecButtonUI();
+      }
+    }
+
+    function stopRecording() {
+      if (!isRecording || !mediaRecorder) return;
+      try {
+        if (mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      } catch (err) {
+        console.error("Error stopping recorder:", err);
+        isRecording = false;
+        updateRecButtonUI();
+      }
+    }
+
+    function updateRecButtonUI() {
+      if (isRecording) {
+        btnRec.classList.add("recording");
+        recLabel.textContent = "STOP";
+      } else {
+        btnRec.classList.remove("recording");
+        recLabel.textContent = "REC";
+      }
+    }
+
+    btnRec.addEventListener("click", () => {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    });
+
+    document.getElementById("btnDiscardVideo").addEventListener("click", () => {
+      pendingBlob = null;
+      recordedChunks = [];
+      saveModal.classList.remove("open");
+    });
+
+    document.getElementById("btnDownloadVideo").addEventListener("click", () => {
+      if (!pendingBlob) return;
+      const url = URL.createObjectURL(pendingBlob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = `subscriber_arena_round_${config.round}.${pendingExt}`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 500);
+      saveModal.classList.remove("open");
+    });
+
+    // ==========================================
+    // 4. FIGHTER & ARENA SIMULATION
+    // ==========================================
+    function spawnFighters() {
+      fighters = [];
+      particles = [];
+      floatingTexts = [];
+      winnerFighter = null;
+
+      const isChampionsRound = config.round % 10 === 0 && championsHistory.length >= 2;
+      const pool = isChampionsRound
+        ? championsHistory.slice(-30)
+        : config.names.slice(0, 30);
+
+      const count = Math.max(2, pool.length);
+      const radius = count > 20 ? 34 : count > 10 ? 42 : 52;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const dist = 120 + Math.random() * (ARENA.radius - 190);
+        const speed = 260 + Math.random() * 140;
+        const moveAngle = Math.random() * Math.PI * 2;
+        const hue = Math.round((360 / count) * i);
+
+        fighters.push({
+          id: i,
+          name: pool[i],
+          x: ARENA.cx + Math.cos(angle) * dist,
+          y: ARENA.cy + Math.sin(angle) * dist,
+          vx: Math.cos(moveAngle) * speed,
+          vy: Math.sin(moveAngle) * speed,
+          r: radius,
+          hp: config.maxHp,
+          maxHp: config.maxHp,
+          color: `hsl(${hue}, 82%, 58%)`,
+          swordAngle: Math.random() * Math.PI * 2,
+          swordSpin: (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 3),
+          hitCooldown: 0,
+          flashTimer: 0,
+          alive: true
         });
-        startRound(true);
+      }
+    }
+
+    function addParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 280;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 3 + Math.random() * 5,
+          color,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.6
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = "#ffffff", scale = 1) {
+      floatingTexts.push({
+        x,
+        y,
+        vy: -90,
+        text,
+        color,
+        scale,
+        life: 0.75,
+        maxLife: 0.75
+      });
+    }
+
+    function startNewRound(autoRecOverride = null) {
+      if (postVictoryTimer) {
+        clearTimeout(postVictoryTimer);
+        postVictoryTimer = null;
+      }
+      saveModal.classList.remove("open");
+
+      // Stop any leftover active recording cleanly before starting fresh
+      if (isRecording && mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+        isRecording = false;
+        updateRecButtonUI();
       }
 
-      // Состояние сущностей на арене
-      let fighters = [];
-      let slashArcs = [];
-      let shockwaves = [];
-      let particles = [];
-      let floatingTexts = [];
-      let afterimages = [];
-      let neonTrails = [];
+      initAudio();
+      spawnFighters();
+      roundState = "fighting";
 
-      // Стартовая таблица участников (автостарт без кнопки)
-      const rosterIntro = {
-        active: false,
-        timer: 0,
-        duration: 2.8
-      };
+      const shouldRec = autoRecOverride !== null ? autoRecOverride : config.autoRecord;
+      if (shouldRec) {
+        // Small frame delay ensures canvas has drawn frame 1 before capture starts
+        requestAnimationFrame(() => startRecording());
+      }
+    }
 
-      // Сцена финального раунда (Tekken VS)
-      const finalScene = {
-        active: false,
-        triggered: false,
-        stage: 'none', // 'banner' | 'vs_cards' | 'countdown'
-        timer: 0,
-        lastCountNum: 4,
-        pair: []
-      };
+    function triggerVictory(winner) {
+      if (roundState === "victory") return;
+      roundState = "victory";
+      winnerFighter = winner;
+      championsHistory.push(winner.name);
 
-      // =========================================================================
-      // 2. РЕАЛИСТИЧНЫЙ ФИЗИЧЕСКИЙ ЗВУК (WEB AUDIO API)
-      // =========================================================================
-      function ensureAudio() {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) {
-              audioCtx = new Ctx();
-              // Мягкий компрессор-лимитер, чтобы при одновременных ударах 30 бойцов звук был плотным и без хрипа
-              masterLimiter = audioCtx.createDynamicsCompressor();
-              masterLimiter.threshold.setValueAtTime(-14, audioCtx.currentTime);
-              masterLimiter.knee.setValueAtTime(18, audioCtx.currentTime);
-              masterLimiter.ratio.setValueAtTime(6, audioCtx.currentTime);
-              masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
-              masterLimiter.release.setValueAtTime(0.12, audioCtx.currentTime);
-              masterLimiter.connect(audioCtx.destination);
+      playVictorySound();
+      addParticles(winner.x, winner.y, "#fbbf24", 45);
 
-              // Буфер белого/розового шума для свиста клинков, уклонений и искр стали
-              const sampleRate = audioCtx.sampleRate;
-              const length = sampleRate * 1.5;
-              noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
-              const data = noiseBuffer.getChannelData(0);
-              let b0 = 0, b1 = 0, b2 = 0;
-              for (let i = 0; i < length; i++) {
-                const white = Math.random() * 2 - 1;
-                b0 = 0.99765 * b0 + white * 0.099046;
-                b1 = 0.96300 * b1 + white * 0.2965164;
-                b2 = 0.57000 * b2 + white * 1.0526913;
-                data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.22;
+      // Stop recording 2 seconds after winner card is displayed
+      if (isRecording) {
+        postVictoryTimer = setTimeout(() => {
+          stopRecording();
+        }, 2000);
+      }
+    }
+
+    function updateSimulation(dt) {
+      const scaledDt = dt * config.speed;
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * scaledDt;
+        p.y += p.vy * scaledDt;
+        p.life -= scaledDt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Update Floating Texts
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * scaledDt;
+        ft.life -= scaledDt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (roundState === "vs_intro") {
+        vsTimer -= dt;
+        if (vsTimer <= 0) {
+          roundState = "finale";
+        }
+        return;
+      }
+
+      if (roundState !== "fighting" && roundState !== "finale") return;
+
+      const aliveFighters = fighters.filter((f) => f.alive);
+
+      // Check transition to 1v1 Full-HP Finale
+      if (roundState === "fighting" && aliveFighters.length === 2) {
+        roundState = "vs_intro";
+        vsTimer = 1.6;
+        aliveFighters[0].hp = config.maxHp;
+        aliveFighters[1].hp = config.maxHp;
+        aliveFighters[0].x = ARENA.cx - 210;
+        aliveFighters[0].y = ARENA.cy;
+        aliveFighters[1].x = ARENA.cx + 210;
+        aliveFighters[1].y = ARENA.cy;
+        playVsStinger();
+        return;
+      }
+
+      if (aliveFighters.length === 1) {
+        triggerVictory(aliveFighters[0]);
+        return;
+      }
+
+      if (aliveFighters.length === 0) {
+        roundState = "idle";
+        return;
+      }
+
+      // Move & Bounce inside Circular Arena
+      for (const f of aliveFighters) {
+        if (f.hitCooldown > 0) f.hitCooldown -= scaledDt;
+        if (f.flashTimer > 0) f.flashTimer -= scaledDt;
+
+        f.swordAngle += f.swordSpin * scaledDt;
+        f.x += f.vx * scaledDt;
+        f.y += f.vy * scaledDt;
+
+        const dx = f.x - ARENA.cx;
+        const dy = f.y - ARENA.cy;
+        const dist = Math.hypot(dx, dy);
+        const maxDist = ARENA.radius - f.r;
+
+        if (dist > maxDist && dist > 0) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          f.x = ARENA.cx + nx * maxDist;
+          f.y = ARENA.cy + ny * maxDist;
+
+          const dot = f.vx * nx + f.vy * ny;
+          f.vx -= 2 * dot * nx;
+          f.vy -= 2 * dot * ny;
+        }
+      }
+
+      // Fighter-to-Fighter Collisions & Combat
+      for (let i = 0; i < aliveFighters.length; i++) {
+        for (let j = i + 1; j < aliveFighters.length; j++) {
+          const a = aliveFighters[i];
+          const b = aliveFighters[j];
+          if (!a.alive || !b.alive) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r;
+
+          if (dist < minDist && dist > 0) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            // Elastic bounce impulse
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const impulse = -1.02 * velAlongNormal;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
+
+            // Combat resolution
+            if (a.hitCooldown <= 0 && b.hitCooldown <= 0) {
+              a.hitCooldown = 0.22;
+              b.hitCooldown = 0.22;
+
+              const attacker = Math.random() < 0.5 ? a : b;
+              const defender = attacker === a ? b : a;
+
+              // 18% Dodge Chance
+              if (Math.random() < 0.18) {
+                playDodgeWhoosh();
+                addFloatingText(defender.x, defender.y - defender.r - 12, "DODGE!", "#38bdf8", 0.95);
+                defender.vx += nx * (defender === b ? 180 : -180);
+                defender.vy += ny * (defender === b ? 180 : -180);
+              } else {
+                const isCrit = Math.random() < 0.22;
+                const baseDmg = roundState === "finale" ? 16 : 22;
+                const dmg = Math.round((baseDmg + Math.random() * 10) * (isCrit ? 1.75 : 1));
+
+                defender.hp = Math.max(0, defender.hp - dmg);
+                defender.flashTimer = 0.12;
+
+                playSwordHit(isCrit);
+                addParticles(
+                  (a.x + b.x) * 0.5,
+                  (a.y + b.y) * 0.5,
+                  isCrit ? "#fbbf24" : "#f8fafc",
+                  isCrit ? 18 : 9
+                );
+                addFloatingText(
+                  defender.x,
+                  defender.y - defender.r - 10,
+                  isCrit ? `CRIT -${dmg}!` : `-${dmg}`,
+                  isCrit ? "#fbbf24" : "#f87171",
+                  isCrit ? 1.25 : 1
+                );
+
+                if (defender.hp <= 0) {
+                  defender.alive = false;
+                  playElimination();
+                  addParticles(defender.x, defender.y, defender.color, 26);
+                  addFloatingText(defender.x, defender.y, "ELIMINATED", "#94a3b8", 0.9);
+                }
               }
             }
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-        } catch (_) {}
-      }
-
-      function getAudioOut() {
-        return masterLimiter || (audioCtx && audioCtx.destination);
-      }
-
-      // Реалистичный лязг стали + свист рассечения воздуха + физический удар
-      function sfxHit(isCrit) {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out) return;
-
-          const now = audioCtx.currentTime;
-          const pitchJitter = 0.9 + Math.random() * 0.22;
-
-          // 1) Свист рассечения воздуха + металлический скрежет клинка (шум через полосовой фильтр)
-          if (noiseBuffer) {
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = noiseBuffer;
-
-            const bp = audioCtx.createBiquadFilter();
-            bp.type = 'bandpass';
-            bp.frequency.setValueAtTime((isCrit ? 2600 : 1900) * pitchJitter, now);
-            bp.frequency.exponentialRampToValueAtTime((isCrit ? 950 : 720) * pitchJitter, now + (isCrit ? 0.18 : 0.11));
-            bp.Q.setValueAtTime(isCrit ? 2.4 : 1.8, now);
-
-            const nGain = audioCtx.createGain();
-            nGain.gain.setValueAtTime(0.001, now);
-            nGain.gain.linearRampToValueAtTime(isCrit ? 0.34 : 0.22, now + 0.012);
-            nGain.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.2 : 0.12));
-
-            noise.connect(bp);
-            bp.connect(nGain);
-            nGain.connect(out);
-            noise.start(now, Math.random() * 0.8, 0.25);
-          }
-
-          // 2) Металлический звон стали (негармонические моды резонанса клинка)
-          const baseFreq = (isCrit ? 1180 : 980) * pitchJitter;
-          const ratios = isCrit ? [1.0, 1.53, 2.34, 3.18] : [1.0, 1.48, 2.27];
-          const ringDur = isCrit ? 0.26 : 0.14;
-
-          ratios.forEach((ratio, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = idx === 0 ? 'triangle' : 'sine';
-            osc.frequency.setValueAtTime(baseFreq * ratio, now);
-            osc.frequency.exponentialRampToValueAtTime(baseFreq * ratio * 0.96, now + ringDur);
-
-            const level = (isCrit ? 0.075 : 0.045) / (idx + 1);
-            gain.gain.setValueAtTime(level, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + ringDur / (1 + idx * 0.25));
-
-            osc.connect(gain);
-            gain.connect(out);
-            osc.start(now);
-            osc.stop(now + ringDur);
-          });
-
-          // 3) Физический глухой панч корпуса при попадании
-          const punchOsc = audioCtx.createOscillator();
-          const punchGain = audioCtx.createGain();
-          punchOsc.type = 'sine';
-          punchOsc.frequency.setValueAtTime(isCrit ? 155 : 125, now);
-          punchOsc.frequency.exponentialRampToValueAtTime(38, now + (isCrit ? 0.16 : 0.09));
-
-          punchGain.gain.setValueAtTime(isCrit ? 0.24 : 0.13, now);
-          punchGain.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.17 : 0.1));
-
-          punchOsc.connect(punchGain);
-          punchGain.connect(out);
-          punchOsc.start(now);
-          punchOsc.stop(now + 0.18);
-        } catch (_) {}
-      }
-
-      // Реалистичный аэродинамический «вжух» резкого рывка-уклонения
-      function sfxDodge() {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out || !noiseBuffer) return;
-
-          const now = audioCtx.currentTime;
-          const jitter = 0.92 + Math.random() * 0.16;
-
-          const noise = audioCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
-
-          // Свип полосового фильтра имитирует быстрое рассечение воздуха телом при уклонении
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.Q.setValueAtTime(2.6, now);
-          filter.frequency.setValueAtTime(320 * jitter, now);
-          filter.frequency.exponentialRampToValueAtTime(1450 * jitter, now + 0.065);
-          filter.frequency.exponentialRampToValueAtTime(420 * jitter, now + 0.19);
-
-          const gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.32, now + 0.055);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(out);
-          noise.start(now, Math.random() * 0.7, 0.24);
-        } catch (_) {}
-      }
-
-      // Тяжёлый глухой удар + рассыпающиеся искры при вылете бойца
-      function sfxEliminate() {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out) return;
-
-          const now = audioCtx.currentTime;
-
-          // Суб-удар падения
-          const sub = audioCtx.createOscillator();
-          const subGain = audioCtx.createGain();
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(135, now);
-          sub.frequency.exponentialRampToValueAtTime(28, now + 0.34);
-          subGain.gain.setValueAtTime(0.3, now);
-          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-          sub.connect(subGain);
-          subGain.connect(out);
-          sub.start(now);
-          sub.stop(now + 0.38);
-
-          // Взрывной воздушный выхлоп
-          if (noiseBuffer) {
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = noiseBuffer;
-            const lp = audioCtx.createBiquadFilter();
-            lp.type = 'lowpass';
-            lp.frequency.setValueAtTime(1100, now);
-            lp.frequency.exponentialRampToValueAtTime(180, now + 0.3);
-
-            const nGain = audioCtx.createGain();
-            nGain.gain.setValueAtTime(0.28, now);
-            nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-
-            noise.connect(lp);
-            lp.connect(nGain);
-            nGain.connect(out);
-            noise.start(now, Math.random() * 0.5, 0.35);
-          }
-        } catch (_) {}
-      }
-
-      // Кинематографичный гонг/бас-дроп при заставке финала VS
-      function sfxVsIntro() {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out) return;
-
-          const now = audioCtx.currentTime;
-
-          // Низкий драматичный удар гонга
-          [73.42, 110.0, 146.83].forEach((freq, i) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = i === 0 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(freq * 0.94, now + 0.65);
-
-            gain.gain.setValueAtTime(0.18 / (i + 1), now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
-
-            osc.connect(gain);
-            gain.connect(out);
-            osc.start(now);
-            osc.stop(now + 0.72);
-          });
-
-          // Металлический скрежет клинков на стыке карточек
-          setTimeout(() => sfxHit(true), 120);
-        } catch (_) {}
-      }
-
-      function sfxCount(num) {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out) return;
-
-          const now = audioCtx.currentTime;
-          const freq = num === 1 ? 880 : 587.33;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-          osc.connect(gain);
-          gain.connect(out);
-          osc.start(now);
-          osc.stop(now + 0.18);
-        } catch (_) {}
-      }
-
-      function sfxWin() {
-        if (!soundEnabled) return;
-        try {
-          ensureAudio();
-          const out = getAudioOut();
-          if (!audioCtx || !out) return;
-
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, idx) => {
-            const start = audioCtx.currentTime + idx * 0.1;
-            const dur = idx === notes.length - 1 ? 0.55 : 0.2;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.14, start);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-            osc.connect(gain);
-            gain.connect(out);
-            osc.start(start);
-            osc.stop(start + dur + 0.02);
-          });
-        } catch (_) {}
-      }
-
-      // =========================================================================
-      // 3. ТЕМЫ И ИНИЦИАЛИЗАЦИЯ РАУНДА
-      // =========================================================================
-      function buildCustomTheme(hex) {
-        const clean = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#3b82f6';
-        const r = parseInt(clean.slice(1, 3), 16);
-        const g = parseInt(clean.slice(3, 5), 16);
-        const b = parseInt(clean.slice(5, 7), 16);
-
-        // Тёмный фон с мягким оттенком выбранного цвета, чтобы бойцы оставались контрастными
-        const bgR = Math.round(8 + r * 0.14);
-        const bgG = Math.round(10 + g * 0.14);
-        const bgB = Math.round(15 + b * 0.14);
-
-        return {
-          bg: `rgb(${bgR}, ${bgG}, ${bgB})`,
-          border: `rgba(${r}, ${g}, ${b}, 0.42)`,
-          grid: `rgba(${r}, ${g}, ${b}, 0.09)`,
-          ring: `rgba(${r}, ${g}, ${b}, 0.2)`,
-          glow: `rgba(${r}, ${g}, ${b}, 0.14)`,
-          accent: clean
-        };
-      }
-
-      function applyArenaTheme(themeKey) {
-        const theme = ARENA_THEMES[themeKey] || ARENA_THEMES.classic;
-        currentThemeKey = ARENA_THEMES[themeKey] ? themeKey : 'classic';
-        currentTheme = theme;
-        arenaWrapperEl.style.background = theme.bg;
-        arenaWrapperEl.style.borderColor = theme.border;
-        customColorBarEl.classList.remove('active');
-      }
-
-      function applyCustomArenaColor(hex) {
-        const theme = buildCustomTheme(hex);
-        currentThemeKey = 'custom';
-        currentTheme = theme;
-        arenaWrapperEl.style.background = theme.bg;
-        arenaWrapperEl.style.borderColor = theme.border;
-        customColorHexEl.textContent = hex.toUpperCase();
-        document.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
-        customColorBarEl.classList.add('active');
-      }
-
-      function updateTopHud() {
-        // Счётчик живых и номер раунда рисуются прямо внутри верхней шапки арены на canvas
-      }
-
-      function getRosterFromTextarea() {
-        const raw = nicksTextareaEl.value
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean);
-        return raw.length >= 2 ? raw.slice(0, 64) : DEFAULT_NICKS.slice();
-      }
-
-      function startRound(keepProgress) {
-        if (!keepProgress) {
-          roundNumber = 1;
-          reigningChampionNick = null;
-          playerStats.clear();
-        }
-
-        const roster = getRosterFromTextarea();
-        roster.forEach((nick) => getPlayerStats(nick));
-        saveRoundSnapshot();
-        roundEnded = false;
-        slashArcs = [];
-        shockwaves = [];
-        particles = [];
-        floatingTexts = [];
-        afterimages = [];
-        neonTrails = [];
-
-        finalScene.active = false;
-        finalScene.triggered = false;
-        finalScene.stage = 'none';
-        finalScene.timer = 0;
-        finalScene.lastCountNum = 4;
-        finalScene.pair = [];
-
-        winnerOverlayEl.classList.remove('active');
-        settingsDrawerEl.classList.remove('open');
-
-        const padX = 56;
-        const padY = 64;
-        const minSpawnY = ARENA_TOP + 68;
-
-        fighters = roster.map((nick, idx) => {
-          getPlayerStats(nick);
-          const isChamp = Boolean(reigningChampionNick && nick === reigningChampionNick);
-          const color = BLOB_COLORS[idx % BLOB_COLORS.length];
-          const accessory = isChamp ? 'crown' : ACCESSORIES[idx % ACCESSORIES.length];
-
-          return {
-            id: idx,
-            nick,
-            color,
-            accessory,
-            isChamp,
-            x: padX + Math.random() * (W - padX * 2),
-            y: minSpawnY + Math.random() * (H - minSpawnY - padY),
-            vx: (Math.random() - 0.5) * 140,
-            vy: (Math.random() - 0.5) * 140,
-            r: 22,
-            hp: EQUAL_STATS.maxHp,
-            maxHp: EQUAL_STATS.maxHp,
-            dmg: EQUAL_STATS.dmg,
-            speed: EQUAL_STATS.speed,
-            facing: Math.random() > 0.5 ? 1 : -1,
-            aimAngle: Math.random() * Math.PI * 2,
-            stepPhase: Math.random() * Math.PI * 2,
-            squashX: 1,
-            squashY: 1,
-            bodyTilt: 0,
-            attackCd: 0.35 + Math.random() * 0.25,
-            swingTimer: 0,
-            swingDir: 1,
-            hitFlash: 0,
-            dodgeCd: 0,
-            dodgeFlash: 0,
-            dodgeGhostTick: 0,
-            activeTrail: null,
-            kills: 0,
-            alive: true
-          };
-        });
-
-        showRosterTable();
-        updateTopHud();
-      }
-
-      function showRosterTable() {
-        rosterTitleEl.textContent = `РАУНД ${roundNumber} • УЧАСТНИКИ (${fighters.length})`;
-        rosterGridEl.innerHTML = '';
-
-        fighters.forEach((f) => {
-          const st = getPlayerStats(f.nick);
-          const chip = document.createElement('div');
-          chip.className = 'roster-chip';
-
-          const left = document.createElement('div');
-          left.className = 'roster-chip-left';
-
-          const dot = document.createElement('span');
-          dot.className = 'roster-dot';
-          dot.style.background = f.color;
-
-          const nickSpan = document.createElement('span');
-          nickSpan.className = 'roster-nick';
-          nickSpan.textContent = `${f.isChamp ? '👑 ' : ''}${f.nick}`;
-
-          left.appendChild(dot);
-          left.appendChild(nickSpan);
-          chip.appendChild(left);
-
-          if (st.totalKills > 0 || st.winStreak > 0) {
-            const meta = document.createElement('span');
-            meta.className = 'roster-meta';
-            meta.textContent = `${st.totalKills}⚔️${st.winStreak > 0 ? ` ${st.winStreak}🔥` : ''}`;
-            chip.appendChild(meta);
-          }
-
-          rosterGridEl.appendChild(chip);
-        });
-
-        rosterIntro.active = true;
-        rosterIntro.timer = 0;
-        rosterBarFillEl.style.width = '100%';
-        rosterTimerTextEl.textContent = `СТАРТ: ${Math.ceil(rosterIntro.duration)}с`;
-        rosterOverlayEl.classList.add('active');
-      }
-
-      // =========================================================================
-      // 4. ЭФФЕКТЫ И БОЕВАЯ ЛОГИКА
-      // =========================================================================
-      function spawnBurst(x, y, color, count, maxSpeed) {
-        const n = count || 10;
-        const spd = maxSpeed || 180;
-        for (let i = 0; i < n; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const vel = 40 + Math.random() * spd;
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(ang) * vel,
-            vy: Math.sin(ang) * vel,
-            r: 3 + Math.random() * 4.5,
-            color,
-            life: 0.25 + Math.random() * 0.25,
-            maxLife: 0.5
-          });
         }
       }
+    }
 
-      function spawnFloatText(x, y, text, color, size) {
-        floatingTexts.push({
-          x,
-          y,
-          vy: -65,
-          text,
-          color: color || '#ffffff',
-          size: size || 20,
-          life: 0.72,
-          maxLife: 0.72
-        });
+    // ==========================================
+    // 5. CANVAS RENDERING (1080x1920)
+    // ==========================================
+    function renderArena() {
+      const theme = THEMES[config.theme] || THEMES.cyber;
+
+      // Background
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle Grid
+      ctx.strokeStyle = "rgba(255,255,255,0.03)";
+      ctx.lineWidth = 2;
+      for (let x = 0; x < canvas.width; x += 90) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 90) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
       }
 
-      function startFinalScene(f1, f2) {
-        finalScene.active = true;
-        finalScene.triggered = true;
-        finalScene.stage = 'banner';
-        finalScene.timer = 0;
-        finalScene.lastCountNum = 4;
-        finalScene.pair = [f1, f2];
+      // Top Hook Banner
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 46px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(config.hook.toUpperCase(), ARENA.cx, 170);
 
-        // Полностью очищаем эффекты последнего удара перед финальным раундом
-        slashArcs = [];
-        shockwaves = [];
-        particles = [];
-        floatingTexts = [];
-        afterimages = [];
-        neonTrails = [];
+      // Round & Alive Counter Badge
+      const aliveCount = fighters.filter((f) => f.alive).length;
+      const isChamp = config.round % 10 === 0;
+      const subText = isChamp
+        ? `🏆 ROUND #${config.round} — CHAMPIONS BATTLE • ALIVE: ${aliveCount}`
+        : `ROUND #${config.round} • ALIVE: ${aliveCount} / ${fighters.length || config.names.length}`;
 
-        // Восстанавливаем обоим 100% FULL HP и сбрасываем анимации удара для честного финала
-        [f1, f2].forEach((f) => {
-          f.maxHp = EQUAL_STATS.maxHp;
-          f.hp = EQUAL_STATS.maxHp;
-          f.vx = 0;
-          f.vy = 0;
-          f.hitFlash = 0;
-          f.dodgeFlash = 0;
-          f.dodgeCd = 0;
-          f.activeTrail = null;
-          f.swingTimer = 0;
-          f.squashX = 1;
-          f.squashY = 1;
-          f.bodyTilt = 0;
-          f.attackCd = 0.35;
-        });
+      ctx.fillStyle = isChamp ? "#fbbf24" : "#38bdf8";
+      ctx.font = "800 32px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(subText, ARENA.cx, 235);
 
-        // Расставляем дуэлянтов друг напротив друга по центру игровой зоны арены
-        f1.x = CENTER_X - 155;
-        f1.y = PLAY_CENTER_Y;
-        f1.facing = 1;
-        f1.aimAngle = 0;
+      // Arena Circle Glow & Ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ARENA.cx, ARENA.cy, ARENA.radius, 0, Math.PI * 2);
+      ctx.fillStyle = theme.ring;
+      ctx.fill();
+      ctx.shadowColor = theme.glow;
+      ctx.shadowBlur = 45;
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = theme.border;
+      ctx.stroke();
+      ctx.restore();
 
-        f2.x = CENTER_X + 155;
-        f2.y = PLAY_CENTER_Y;
-        f2.facing = -1;
-        f2.aimAngle = Math.PI;
+      // Draw Fighters
+      for (const f of fighters) {
+        if (!f.alive) continue;
 
-        sfxVsIntro();
-      }
-
-      function performAttack(attacker, target) {
-        const dx = target.x - attacker.x;
-        const dy = target.y - attacker.y;
-        const ang = Math.atan2(dy, dx);
-        attacker.aimAngle = ang;
-        attacker.facing = dx >= 0 ? 1 : -1;
-        attacker.swingTimer = 0.2;
-        attacker.swingDir *= -1;
-        attacker.squashX = 1.24;
-        attacker.squashY = 0.8;
-
-        // Дуга взмаха меча
-        slashArcs.push({
-          x: attacker.x + Math.cos(ang) * 20,
-          y: attacker.y + Math.sin(ang) * 20,
-          r: 44,
-          ang,
-          color: attacker.color,
-          life: 0.16,
-          maxLife: 0.16
-        });
-
-        // ПРОВЕРКА УКЛОНЕНИЯ (активна для ВСЕХ с одинаковым шансом и КД, включая финал!)
-        if (target.dodgeCd <= 0 && Math.random() < EQUAL_STATS.dodgeChance) {
-          target.dodgeCd = EQUAL_STATS.dodgeCd;
-          target.dodgeFlash = 0.3;
-          target.dodgeGhostTick = 0;
-
-          // Запускаем светящийся неоновый след за персонажем
-          const trail = {
-            pts: [{ x: target.x, y: target.y }],
-            color: '#22d3ee',
-            life: 0.45,
-            maxLife: 0.45
-          };
-          neonTrails.push(trail);
-          target.activeTrail = trail;
-
-          // Оставляем первый неоновый силуэт
-          afterimages.push({
-            x: target.x,
-            y: target.y,
-            r: target.r,
-            color: target.color,
-            neon: true,
-            life: 0.28,
-            maxLife: 0.28
-          });
-
-          // Резкий рывок в сторону перпендикулярно атаке
-          const side = Math.random() > 0.5 ? 1 : -1;
-          const dashAng = ang + (Math.PI / 2) * side;
-          target.vx = Math.cos(dashAng) * 480;
-          target.vy = Math.sin(dashAng) * 480;
-          target.squashX = 1.3;
-          target.squashY = 0.72;
-
-          spawnFloatText(target.x, target.y - 10, 'УКЛОН!', '#22d3ee', 22);
-          spawnBurst(target.x, target.y, '#22d3ee', 10, 190);
-          sfxDodge();
-          return;
-        }
-
-        // Расчёт урона и крита (равные условия для всех)
-        const isCrit = Math.random() < EQUAL_STATS.critChance;
-        const dmg = Math.round(EQUAL_STATS.dmg * (isCrit ? EQUAL_STATS.critMult : 1));
-
-        target.hp -= dmg;
-        target.hitFlash = 0.14;
-        target.squashX = 0.76;
-        target.squashY = 1.26;
-        target.vx += Math.cos(ang) * (isCrit ? 260 : 170);
-        target.vy += Math.sin(ang) * (isCrit ? 260 : 170);
-
-        if (isCrit) {
-          spawnFloatText(target.x, target.y - 26, `КРИТ -${dmg}`, '#ef4444', 24);
-          shockwaves.push({
-            x: target.x,
-            y: target.y,
-            r: 18,
-            maxR: 82,
-            color: attacker.color,
-            life: 0.26,
-            maxLife: 0.26
-          });
-          spawnBurst(target.x, target.y, attacker.color, 14, 210);
-        } else {
-          spawnFloatText(target.x, target.y - 22, `-${dmg}`, attacker.color, 19);
-          spawnBurst(target.x, target.y, attacker.color, 7, 140);
-        }
-
-        sfxHit(isCrit);
-
-        if (target.hp <= 0) {
-          target.hp = 0;
-          target.alive = false;
-          attacker.kills += 1;
-          const st = getPlayerStats(attacker.nick);
-          st.totalKills += 1;
-
-          shockwaves.push({
-            x: target.x,
-            y: target.y,
-            r: 20,
-            maxR: 110,
-            color: target.color,
-            life: 0.34,
-            maxLife: 0.34
-          });
-          spawnBurst(target.x, target.y, target.color, 22, 260);
-          sfxEliminate();
-          updateTopHud();
-
-          // Проверяем переход в финальный раунд сразу после убийства
-          const aliveNow = fighters.filter((f) => f.alive);
-          if (aliveNow.length === 2 && !finalScene.triggered && fighters.length > 2) {
-            startFinalScene(aliveNow[0], aliveNow[1]);
-          }
-        }
-      }
-
-      function finishRound(winner) {
-        roundEnded = true;
-        reigningChampionNick = winner ? winner.nick : null;
-
-        // Обновляем серии побед у всех игроков
-        playerStats.forEach((st, nick) => {
-          if (winner && nick === winner.nick) {
-            st.winStreak += 1;
-          } else {
-            st.winStreak = 0;
-          }
-        });
-
-        if (winner) {
-          const st = getPlayerStats(winner.nick);
-          const topFragger = [...fighters].sort((a, b) => b.kills - a.kills)[0];
-
-          tekkenWinnerCardEl.style.borderColor = winner.color;
-          winnerTopStripeEl.style.background = winner.color;
-          winnerNameEl.textContent = winner.nick;
-          winnerTitleSubEl.textContent = st.winStreak > 1
-            ? `СЕРИЯ ПОБЕД x${st.winStreak}`
-            : `ПОБЕДИТЕЛЬ РАУНДА ${roundNumber}`;
-
-          winStatHpEl.textContent = String(Math.max(1, Math.round(winner.hp)));
-          winStatKillsEl.textContent = String(winner.kills);
-          winStatTotalKillsEl.textContent = String(st.totalKills);
-          winStatStreakEl.textContent = String(st.winStreak);
-
-          if (topFragger && topFragger.kills > 0) {
-            topFraggerLineEl.textContent = `⚔️ Топ-фрагер раунда: ${topFragger.nick} (${topFragger.kills})`;
-            topFraggerLineEl.classList.remove('hidden');
-          } else {
-            topFraggerLineEl.classList.add('hidden');
-          }
-
-          drawWinnerAvatar(winner);
-          winnerOverlayEl.classList.add('active');
-          sfxWin();
-        }
-      }
-
-      // =========================================================================
-      // 5. ОБНОВЛЕНИЕ СИМУЛЯЦИИ
-      // =========================================================================
-      function updateSimulation(rawDt) {
-        if (fighters.length === 0) return;
-
-        // Если показана стартовая таблица участников — ждём автостарт
-        if (rosterIntro.active) {
-          rosterIntro.timer += rawDt;
-          const remain = Math.max(0, rosterIntro.duration - rosterIntro.timer);
-          const pct = Math.max(0, (remain / rosterIntro.duration) * 100);
-          rosterBarFillEl.style.width = `${pct}%`;
-          rosterTimerTextEl.textContent = `СТАРТ: ${Math.ceil(remain)}с`;
-
-          if (rosterIntro.timer >= rosterIntro.duration) {
-            rosterIntro.active = false;
-            rosterOverlayEl.classList.remove('active');
-          }
-          return;
-        }
-
-        // Если активна сцена финального раунда (Tekken VS)
-        if (finalScene.active) {
-          finalScene.timer += rawDt;
-
-          if (finalScene.stage === 'banner' && finalScene.timer >= 1.15) {
-            finalScene.stage = 'vs_cards';
-            finalScene.timer = 0;
-          } else if (finalScene.stage === 'vs_cards' && finalScene.timer >= 2.1) {
-            finalScene.stage = 'countdown';
-            finalScene.timer = 0;
-            finalScene.lastCountNum = 4;
-          } else if (finalScene.stage === 'countdown') {
-            const countNum = Math.ceil(3 - finalScene.timer);
-            if (countNum >= 1 && countNum < finalScene.lastCountNum) {
-              finalScene.lastCountNum = countNum;
-              sfxCount(countNum);
-            }
-            if (finalScene.timer >= 3.0) {
-              finalScene.active = false;
-              finalScene.stage = 'none';
-            }
-          }
-          return;
-        }
-
-        const dt = rawDt * speedMultiplier;
-        const alive = fighters.filter((f) => f.alive);
-
-        // Резервный триггер финала, если осталось ровно 2
-        if (alive.length === 2 && !finalScene.triggered && fighters.length > 2 && !roundEnded) {
-          startFinalScene(alive[0], alive[1]);
-          return;
-        }
-
-        // Обновление живых бойцов
-        for (const f of alive) {
-          if (f.attackCd > 0) f.attackCd -= dt;
-          if (f.swingTimer > 0) f.swingTimer = Math.max(0, f.swingTimer - dt);
-          if (f.hitFlash > 0) f.hitFlash = Math.max(0, f.hitFlash - dt);
-          if (f.dodgeCd > 0) f.dodgeCd = Math.max(0, f.dodgeCd - dt);
-          if (f.dodgeFlash > 0) f.dodgeFlash = Math.max(0, f.dodgeFlash - dt);
-
-          // Пружинистое возвращение squash & stretch
-          f.squashX += (1 - f.squashX) * Math.min(1, dt * 11);
-          f.squashY += (1 - f.squashY) * Math.min(1, dt * 11);
-
-          // Поиск ближайшей цели
-          let nearest = null;
-          let minDist = Infinity;
-          for (const other of alive) {
-            if (other.id === f.id) continue;
-            const d = Math.hypot(other.x - f.x, other.y - f.y);
-            if (d < minDist) {
-              minDist = d;
-              nearest = other;
-            }
-          }
-
-          if (nearest) {
-            const dx = nearest.x - f.x;
-            const dy = nearest.y - f.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            f.aimAngle = Math.atan2(dy, dx);
-            f.facing = dx >= 0 ? 1 : -1;
-
-            // Плавное движение к цели (если не в рывке уклонения)
-            if (f.dodgeFlash <= 0.12) {
-              const targetVx = (dx / dist) * f.speed;
-              const targetVy = (dy / dist) * f.speed;
-              f.vx += (targetVx - f.vx) * Math.min(1, dt * 5.2);
-              f.vy += (targetVy - f.vy) * Math.min(1, dt * 5.2);
-            } else {
-              f.vx *= Math.pow(0.25, dt);
-              f.vy *= Math.pow(0.25, dt);
-            }
-
-            // Удар мечом при сближении (равный кулдаун для всех)
-            if (dist <= f.r * 2 + 24 && f.attackCd <= 0 && !roundEnded) {
-              f.attackCd = EQUAL_STATS.attackCd;
-              performAttack(f, nearest);
-              if (finalScene.active) return;
-            }
-          }
-
-          f.x += f.vx * dt;
-          f.y += f.vy * dt;
-
-          // Шаговая анимация и наклон корпуса
-          const moveSpd = Math.hypot(f.vx, f.vy);
-          f.stepPhase += dt * (4 + moveSpd * 0.06);
-          const desiredTilt = Math.max(-0.22, Math.min(0.22, f.vx * 0.0012));
-          f.bodyTilt += (desiredTilt - f.bodyTilt) * Math.min(1, dt * 10);
-
-          // Записываем точки неонового следа и призрачные силуэты во время уклонения
-          if (f.dodgeFlash > 0 && f.activeTrail) {
-            f.activeTrail.pts.push({ x: f.x, y: f.y });
-            f.dodgeGhostTick -= dt;
-            if (f.dodgeGhostTick <= 0) {
-              f.dodgeGhostTick = 0.045;
-              afterimages.push({
-                x: f.x,
-                y: f.y,
-                r: f.r,
-                color: f.color,
-                neon: true,
-                life: 0.24,
-                maxLife: 0.24
-              });
-            }
-          } else if (f.activeTrail) {
-            f.activeTrail = null;
-          }
-          // Границы прямоугольной арены (сверху жёсткая граница под шапкой счёта, чтобы ники не прятались)
-          const pad = f.r + 16;
-          const minY = ARENA_TOP + f.r + 38;
-          if (f.x < pad) {
-            f.x = pad;
-            f.vx = Math.abs(f.vx) * 0.65;
-          } else if (f.x > W - pad) {
-            f.x = W - pad;
-            f.vx = -Math.abs(f.vx) * 0.65;
-          }
-          if (f.y < minY) {
-            f.y = minY;
-            f.vy = Math.abs(f.vy) * 0.65;
-          } else if (f.y > H - pad) {
-            f.y = H - pad;
-            f.vy = -Math.abs(f.vy) * 0.65;
-          }
-        }
-
-        // Мягкое расталкивание живых бойцов
-        for (let i = 0; i < alive.length; i++) {
-          for (let j = i + 1; j < alive.length; j++) {
-            const a = alive[i];
-            const b = alive[j];
-            if (!a.alive || !b.alive) continue;
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const dist = Math.hypot(dx, dy);
-            const minD = a.r + b.r + 4;
-            if (dist > 0 && dist < minD) {
-              const push = (minD - dist) * 0.5;
-              const nx = dx / dist;
-              const ny = dy / dist;
-              a.x -= nx * push;
-              a.y -= ny * push;
-              b.x += nx * push;
-              b.y += ny * push;
-            }
-          }
-        }
-
-        // Обновление визуальных эффектов
-        for (let i = slashArcs.length - 1; i >= 0; i--) {
-          slashArcs[i].life -= dt;
-          if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
-        }
-        for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves[i];
-          sw.life -= dt;
-          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 11);
-          if (sw.life <= 0) shockwaves.splice(i, 1);
-        }
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= Math.pow(0.2, dt);
-          p.vy *= Math.pow(0.2, dt);
-          p.life -= dt;
-          if (p.life <= 0) particles.splice(i, 1);
-        }
-        for (let i = floatingTexts.length - 1; i >= 0; i--) {
-          const ft = floatingTexts[i];
-          ft.y += ft.vy * dt;
-          ft.life -= dt;
-          if (ft.life <= 0) floatingTexts.splice(i, 1);
-        }
-        for (let i = afterimages.length - 1; i >= 0; i--) {
-          afterimages[i].life -= dt;
-          if (afterimages[i].life <= 0) afterimages.splice(i, 1);
-        }
-        for (let i = neonTrails.length - 1; i >= 0; i--) {
-          neonTrails[i].life -= dt;
-          if (neonTrails[i].life <= 0) neonTrails.splice(i, 1);
-        }
-
-        // Проверка победы
-        const remaining = fighters.filter((f) => f.alive);
-        if (!roundEnded && fighters.length > 0 && remaining.length <= 1) {
-          finishRound(remaining[0] || null);
-        }
-      }
-
-      // =========================================================================
-      // 6. ОТРИСОВКА ПЕРСОНАЖЕЙ (BROTATO STYLE) И СЦЕНЫ TEKKEN VS
-      // =========================================================================
-      function roundRectPath(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.lineTo(x + w - r, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + r);
-        c.lineTo(x + w, y + h - r);
-        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        c.lineTo(x + r, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - r);
-        c.lineTo(x, y + r);
-        c.quadraticCurveTo(x, y, x + r, y);
-        c.closePath();
-      }
-
-      function drawAccessory(c, f, r) {
-        if (f.accessory === 'crown') {
-          c.fillStyle = '#facc15';
-          c.strokeStyle = '#92400e';
-          c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(-11, -r + 2);
-          c.lineTo(-13, -r - 11);
-          c.lineTo(-5, -r - 5);
-          c.lineTo(0, -r - 14);
-          c.lineTo(5, -r - 5);
-          c.lineTo(13, -r - 11);
-          c.lineTo(11, -r + 2);
-          c.closePath();
-          c.fill();
-          c.stroke();
-        } else if (f.accessory === 'horns') {
-          c.fillStyle = '#e2e8f0';
-          c.beginPath();
-          c.moveTo(-11, -r + 5);
-          c.lineTo(-16, -r - 9);
-          c.lineTo(-4, -r + 1);
-          c.closePath();
-          c.fill();
-          c.beginPath();
-          c.moveTo(11, -r + 5);
-          c.lineTo(16, -r - 9);
-          c.lineTo(4, -r + 1);
-          c.closePath();
-          c.fill();
-        } else if (f.accessory === 'headband') {
-          c.fillStyle = '#f8fafc';
-          c.fillRect(-r + 2, -r * 0.56, (r - 2) * 2, 5);
-        } else if (f.accessory === 'cap') {
-          c.fillStyle = '#0f172a';
-          c.beginPath();
-          c.arc(0, -r + 6, r * 0.78, Math.PI, 0);
-          c.fill();
-          c.fillRect(-r * 0.1, -r + 3, r * 1.15, 5);
-        } else if (f.accessory === 'halo') {
-          c.strokeStyle = '#fde047';
-          c.lineWidth = 3;
-          c.beginPath();
-          c.ellipse(0, -r - 7, 13, 4.5, 0, 0, Math.PI * 2);
-          c.stroke();
-        } else if (f.accessory === 'mohawk') {
-          c.fillStyle = '#f43f5e';
-          c.beginPath();
-          c.moveTo(-5, -r + 2);
-          c.lineTo(0, -r - 12);
-          c.lineTo(5, -r + 2);
-          c.closePath();
-          c.fill();
-        }
-      }
-
-      function drawFighter(f) {
-        const bounceY = Math.abs(Math.sin(f.stepPhase)) * 4;
-        const footShift = Math.sin(f.stepPhase) * 5;
-
+        // Rotating Sword Blade
         ctx.save();
         ctx.translate(f.x, f.y);
-
-        // Мягкая контактная тень на полу
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(0, f.r + 3, f.r * 0.85, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Тело с прыжком, наклоном и squash & stretch
-        ctx.save();
-        ctx.translate(0, -bounceY);
-        ctx.rotate(f.bodyTilt);
-        ctx.scale(f.squashX, f.squashY);
-
-        // Ножки
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.ellipse(-7, f.r - 2 + footShift * 0.5, 5.5, 4, 0, 0, Math.PI * 2);
-        ctx.ellipse(7, f.r - 2 - footShift * 0.5, 5.5, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Пухлый корпус в стиле Brotato
-        ctx.beginPath();
-        ctx.arc(0, 0, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = f.hitFlash > 0 ? '#ffffff' : f.color;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = f.dodgeFlash > 0 ? '#22d3ee' : '#090d16';
-        ctx.stroke();
-
-        // Мягкий блик сверху
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.beginPath();
-        ctx.ellipse(-6, -9, 7, 4, -0.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Аксессуар
-        drawAccessory(ctx, f, f.r);
-
-        // Глазки смотрят в сторону цели
-        const lookX = Math.cos(f.aimAngle) * 3.5;
-        const lookY = Math.sin(f.aimAngle) * 2.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-6 + lookX * 0.5, -2 + lookY * 0.5, 5.2, 0, Math.PI * 2);
-        ctx.arc(6 + lookX * 0.5, -2 + lookY * 0.5, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#090d16';
-        ctx.beginPath();
-        ctx.arc(-6 + lookX, -2 + lookY, 2.5, 0, Math.PI * 2);
-        ctx.arc(6 + lookX, -2 + lookY, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Брови для боевого выражения
-        ctx.strokeStyle = '#090d16';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-11 + lookX * 0.4, -8 + lookY * 0.4);
-        ctx.lineTo(-3 + lookX * 0.4, -6 + lookY * 0.4);
-        ctx.moveTo(11 + lookX * 0.4, -8 + lookY * 0.4);
-        ctx.lineTo(3 + lookX * 0.4, -6 + lookY * 0.4);
-        ctx.stroke();
-
+        ctx.rotate(f.swordAngle);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(f.r - 4, -5, 28, 10);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(f.r - 6, -11, 7, 22);
         ctx.restore();
 
-        // Меч в руке (вращается к цели и делает замах при ударе)
-        const swingOffset = f.swingTimer > 0
-          ? Math.sin((f.swingTimer / 0.2) * Math.PI) * 1.45 * f.swingDir
-          : 0;
-        const swordAng = f.aimAngle + swingOffset;
-
-        ctx.save();
-        ctx.translate(0, -bounceY + 2);
-        ctx.rotate(swordAng);
-
-        // Рукоять и гарда
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(14, -2.5, 9, 5);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(21, -7, 4, 14);
-
-        // Клинок
-        ctx.fillStyle = '#f1f5f9';
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 1.5;
+        // Fighter Body Circle
         ctx.beginPath();
-        ctx.moveTo(25, -4);
-        ctx.lineTo(49, -2.2);
-        ctx.lineTo(54, 0);
-        ctx.lineTo(49, 2.2);
-        ctx.lineTo(25, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.restore();
-
-        // Ник и полоска ХП над головой
-        const barW = 46;
-        const barH = 5.5;
-        const barX = -barW / 2;
-        const barY = -f.r - 18;
-
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-        roundRectPath(ctx, barX - 1, barY - 1, barW + 2, barH + 2, 3);
-        ctx.fill();
-
-        const hpRatio = Math.max(0, Math.min(1, f.hp / f.maxHp));
-        ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : hpRatio > 0.25 ? '#facc15' : '#ef4444';
-        roundRectPath(ctx, barX, barY, barW * hpRatio, barH, 2.5);
-        ctx.fill();
-
-        ctx.font = '800 13px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(7, 9, 14, 0.92)';
-        ctx.strokeText(f.nick, 0, barY - 5);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(f.nick, 0, barY - 5);
-
-        ctx.restore();
-      }
-
-      function drawWinnerAvatar(fighter) {
-        const avCtx = winnerAvatarCanvas.getContext('2d');
-        const aw = winnerAvatarCanvas.width;
-        const ah = winnerAvatarCanvas.height;
-        avCtx.clearRect(0, 0, aw, ah);
-
-        avCtx.save();
-        avCtx.translate(aw / 2, ah / 2 + 8);
-        const r = 36;
-
-        avCtx.beginPath();
-        avCtx.arc(0, 0, r, 0, Math.PI * 2);
-        avCtx.fillStyle = fighter.color;
-        avCtx.fill();
-        avCtx.lineWidth = 4;
-        avCtx.strokeStyle = '#090d16';
-        avCtx.stroke();
-
-        // Корона чемпиона
-        avCtx.fillStyle = '#facc15';
-        avCtx.strokeStyle = '#92400e';
-        avCtx.lineWidth = 2.5;
-        avCtx.beginPath();
-        avCtx.moveTo(-18, -r + 4);
-        avCtx.lineTo(-22, -r - 16);
-        avCtx.lineTo(-8, -r - 7);
-        avCtx.lineTo(0, -r - 22);
-        avCtx.lineTo(8, -r - 7);
-        avCtx.lineTo(22, -r - 16);
-        avCtx.lineTo(18, -r + 4);
-        avCtx.closePath();
-        avCtx.fill();
-        avCtx.stroke();
-
-        // Глазки
-        avCtx.fillStyle = '#ffffff';
-        avCtx.beginPath();
-        avCtx.arc(-10, -4, 8, 0, Math.PI * 2);
-        avCtx.arc(10, -4, 8, 0, Math.PI * 2);
-        avCtx.fill();
-
-        avCtx.fillStyle = '#090d16';
-        avCtx.beginPath();
-        avCtx.arc(-9, -4, 4, 0, Math.PI * 2);
-        avCtx.arc(11, -4, 4, 0, Math.PI * 2);
-        avCtx.fill();
-
-        avCtx.restore();
-      }
-
-      function drawTekkenCard(f, label, yTop, alpha) {
-        const cardW = 360;
-        const cardH = 264;
-        const x = CENTER_X - cardW / 2;
-        const st = getPlayerStats(f.nick);
-
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        // Подложка карточки
-        ctx.fillStyle = '#12151f';
-        ctx.strokeStyle = f.color;
-        ctx.lineWidth = 4;
-        roundRectPath(ctx, x, yTop, cardW, cardH, 26);
-        ctx.fill();
-        ctx.stroke();
-
-        // Верхняя цветная полоса
-        ctx.fillStyle = f.color;
-        roundRectPath(ctx, x + 20, yTop + 16, cardW - 40, 8, 4);
-        ctx.fill();
-
-        // Круглый аватар бойца слева
-        const avX = x + 78;
-        const avY = yTop + 98;
-        ctx.beginPath();
-        ctx.arc(avX, avY, 40, 0, Math.PI * 2);
-        ctx.fillStyle = f.color;
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.flashTimer > 0 ? "#ffffff" : f.color;
         ctx.fill();
         ctx.lineWidth = 4;
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = "#0f172a";
         ctx.stroke();
 
-        // Глазки на аватаре
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(avX - 10, avY - 4, 7, 0, Math.PI * 2);
-        ctx.arc(avX + 10, avY - 4, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#090d16';
-        ctx.beginPath();
-        ctx.arc(avX - 10, avY - 4, 3.3, 0, Math.PI * 2);
-        ctx.arc(avX + 10, avY - 4, 3.3, 0, Math.PI * 2);
-        ctx.fill();
+        // HP Bar above Fighter
+        const barW = f.r * 1.9;
+        const barH = 9;
+        const barX = f.x - barW / 2;
+        const barY = f.y - f.r - 18;
+        const hpRatio = Math.max(0, f.hp / f.maxHp);
 
-        // Подпись, Ник, Титул
-        ctx.textAlign = 'left';
-        ctx.font = '800 13px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(label, x + 138, yTop + 66);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(barX, barY, barW, barH);
+        ctx.fillStyle = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#eab308" : "#ef4444";
+        ctx.fillRect(barX, barY, barW * hpRatio, barH);
 
-        ctx.font = '900 30px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(f.nick, x + 138, yTop + 101);
-
-        ctx.font = '800 14px Inter, system-ui, sans-serif';
-        ctx.fillStyle = f.isChamp ? '#facc15' : '#60a5fa';
-        ctx.fillText(f.isChamp ? 'ЧЕМПИОН' : 'ПРЕТЕНДЕНТ', x + 138, yTop + 126);
-
-        // 3 блока статов: ФРАГИ, ВСЕГО, СЕРИЯ (без урона)
-        const boxW = 98;
-        const boxH = 82;
-        const boxY = yTop + 160;
-        const stats = [
-          { val: String(f.kills), lbl: 'ФРАГИ' },
-          { val: String(st.totalKills), lbl: 'ВСЕГО' },
-          { val: String(st.winStreak), lbl: 'СЕРИЯ' }
-        ];
-
-        stats.forEach((item, idx) => {
-          const bx = x + 22 + idx * (boxW + 11);
-          ctx.fillStyle = '#1b202e';
-          roundRectPath(ctx, bx, boxY, boxW, boxH, 16);
-          ctx.fill();
-
-          ctx.textAlign = 'center';
-          ctx.font = '900 28px Inter, system-ui, sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(item.val, bx + boxW / 2, boxY + 42);
-
-          ctx.font = '700 11px Inter, system-ui, sans-serif';
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText(item.lbl, bx + boxW / 2, boxY + 64);
-        });
-
-        ctx.restore();
+        // Nickname Label
+        ctx.font = "800 22px 'Segoe UI', Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(0,0,0,0.85)";
+        ctx.strokeText(f.name, f.x, f.y + f.r + 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(f.name, f.x, f.y + f.r + 24);
       }
 
-      function drawFinalSceneOverlay() {
-        const [f1, f2] = finalScene.pair;
-        if (!f1 || !f2) return;
-
-        ctx.save();
-
-        // Затемнение экрана
-        const dimAlpha = finalScene.stage === 'banner'
-          ? Math.min(0.82, finalScene.timer * 1.4)
-          : 0.82;
-        ctx.fillStyle = `rgba(6, 8, 14, ${dimAlpha})`;
-        ctx.fillRect(0, 0, W, H);
-
-        // Диагональные линии скорости в стиле Tekken
-        ctx.strokeStyle = 'rgba(59, 130, 246, 0.24)';
-        ctx.lineWidth = 2;
-        for (let i = -3; i < 8; i++) {
-          const yStart = 210 + i * 74;
-          ctx.beginPath();
-          ctx.moveTo(0, yStart);
-          ctx.lineTo(W, yStart + 260);
-          ctx.stroke();
-        }
-
-        if (finalScene.stage === 'banner') {
-          const scale = Math.min(1, 0.55 + finalScene.timer * 1.8);
-          ctx.save();
-          ctx.translate(CENTER_X, CENTER_Y);
-          ctx.scale(scale, scale);
-
-          ctx.textAlign = 'center';
-          ctx.font = '900 50px Inter, system-ui, sans-serif';
-          ctx.lineWidth = 10;
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-          ctx.strokeText('ФИНАЛЬНЫЙ', 0, -18);
-          ctx.fillStyle = '#facc15';
-          ctx.fillText('ФИНАЛЬНЫЙ', 0, -18);
-
-          ctx.strokeText('РАУНД', 0, 44);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText('РАУНД', 0, 44);
-          ctx.restore();
-        } else if (finalScene.stage === 'vs_cards' || finalScene.stage === 'countdown') {
-          const fade = finalScene.stage === 'vs_cards'
-            ? Math.min(1, finalScene.timer * 2.8)
-            : 1;
-
-          // Карточки финалистов сверху и снизу
-          drawTekkenCard(f1, 'ФИНАЛИСТ 1', 120, fade);
-          drawTekkenCard(f2, 'ФИНАЛИСТ 2', H - 120 - 264, fade);
-
-          // Центральный значок VS с лучами или обратный отсчёт 3-2-1
-          ctx.save();
-          ctx.translate(CENTER_X, CENTER_Y);
-          ctx.globalAlpha = fade;
-
-          // Золотые лучи вокруг VS
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 4;
-          ctx.lineCap = 'round';
-          for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 + finalScene.timer * 0.6;
-            const r1 = 62;
-            const r2 = i % 2 === 0 ? 86 : 74;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-            ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-            ctx.stroke();
-          }
-
-          // Красный круг VS / Отсчёта
-          ctx.beginPath();
-          ctx.arc(0, 0, 56, 0, Math.PI * 2);
-          ctx.fillStyle = finalScene.stage === 'countdown' ? '#f59e0b' : '#dc2626';
-          ctx.fill();
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          if (finalScene.stage === 'countdown') {
-            const num = Math.max(1, Math.ceil(3 - finalScene.timer));
-            ctx.font = '900 54px Inter, system-ui, sans-serif';
-            ctx.fillStyle = '#090d16';
-            ctx.fillText(String(num), 0, 2);
-          } else {
-            ctx.font = '900 44px Inter, system-ui, sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('VS', 0, 2);
-          }
-
-          ctx.restore();
-        }
-
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 7. ОСНОВНОЙ РЕНДЕР И ЦИКЛ
-      // =========================================================================
-      function drawArenaHeader(theme) {
-        const aliveCount = fighters.filter((f) => f.alive).length;
-        const totalCount = fighters.length;
-
-        ctx.save();
-
-        // Тёмная подложка верхней шапки внутри арены
-        ctx.fillStyle = 'rgba(6, 8, 14, 0.84)';
-        ctx.fillRect(0, 0, W, ARENA_TOP);
-
-        // Чёткая разделительная граница под шапкой, за которую бойцы не заходят
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = 2.5;
+      // Draw Particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.moveTo(0, ARENA_TOP);
-        ctx.lineTo(W, ARENA_TOP);
-        ctx.stroke();
-
-        // Акцентная полоска свечения по центру границы
-        const lineGrad = ctx.createLinearGradient(0, ARENA_TOP, W, ARENA_TOP);
-        lineGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        lineGrad.addColorStop(0.5, theme.accent);
-        lineGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.strokeStyle = lineGrad;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, ARENA_TOP);
-        ctx.lineTo(W, ARENA_TOP);
-        ctx.stroke();
-
-        // Левая плашка: живые бойцы
-        const pillH = 44;
-        const pillY = (ARENA_TOP - pillH) / 2;
-
-        ctx.fillStyle = 'rgba(20, 25, 38, 0.92)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-        ctx.lineWidth = 1.5;
-        roundRectPath(ctx, 20, pillY, 210, pillH, 22);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
 
-        // Живой индикатор-точка
-        ctx.beginPath();
-        ctx.arc(44, ARENA_TOP / 2, 6, 0, Math.PI * 2);
-        ctx.fillStyle = aliveCount <= 2 ? '#ef4444' : '#22c55e';
-        ctx.fill();
+      // Draw Floating Combat Texts
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = `900 ${Math.round(28 * ft.scale)}px 'Segoe UI', Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#000000";
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
 
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.font = '800 13px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('ЖИВЫХ', 60, ARENA_TOP / 2);
+      // Bottom Call-To-Action Footer
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 30px 'Segoe UI', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("COMMENT YOUR NICKNAME FOR NEXT ROUND 👇", ARENA.cx, 1740);
 
-        ctx.font = '900 20px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(`${aliveCount} / ${totalCount}`, 124, ARENA_TOP / 2 + 1);
+      // 1v1 VS Intro Overlay
+      if (roundState === "vs_intro") {
+        const alive = fighters.filter((f) => f.alive);
+        if (alive.length === 2) {
+          ctx.fillStyle = "rgba(9, 13, 22, 0.82)";
+          ctx.fillRect(0, 620, canvas.width, 680);
 
-        // Правая плашка: номер раунда
-        const rPillW = 166;
-        const rPillX = W - 20 - rPillW;
-        ctx.fillStyle = 'rgba(20, 25, 38, 0.92)';
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = 1.5;
-        roundRectPath(ctx, rPillX, pillY, rPillW, pillH, 22);
-        ctx.fill();
-        ctx.stroke();
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "900 54px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText("FINAL 1v1 — FULL HP!", ARENA.cx, 740);
 
-        ctx.textAlign = 'center';
-        ctx.font = '900 18px Inter, system-ui, sans-serif';
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(`РАУНД ${roundNumber}`, rPillX + rPillW / 2, ARENA_TOP / 2 + 1);
+          ctx.fillStyle = alive[0].color;
+          ctx.font = "900 62px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText(alive[0].name, ARENA.cx, 870);
 
-        ctx.restore();
+          ctx.fillStyle = "#ef4444";
+          ctx.font = "900 84px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText("VS", ARENA.cx, 990);
+
+          ctx.fillStyle = alive[1].color;
+          ctx.font = "900 62px 'Segoe UI', Arial, sans-serif";
+          ctx.fillText(alive[1].name, ARENA.cx, 1110);
+        }
       }
 
-      function render() {
-        const theme = currentTheme || ARENA_THEMES.classic;
-        ctx.save();
-        ctx.clearRect(0, 0, W, H);
+      // Winner Card Overlay
+      if (roundState === "victory" && winnerFighter) {
+        ctx.fillStyle = "rgba(9, 13, 22, 0.86)";
+        ctx.fillRect(90, 640, 900, 620);
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.strokeRect(90, 640, 900, 620);
 
-        // Мягкое центральное свечение темы
-        const bgGrad = ctx.createRadialGradient(CENTER_X, PLAY_CENTER_Y, 40, CENTER_X, PLAY_CENTER_Y, 480);
-        bgGrad.addColorStop(0, theme.glow);
-        bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, ARENA_TOP, W, H - ARENA_TOP);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "900 52px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(`👑 ROUND #${config.round} WINNER 👑`, ARENA.cx, 770);
 
-        // Тонкая квадратная сетка только в игровой зоне ниже шапки
-        ctx.strokeStyle = theme.grid;
-        ctx.lineWidth = 1.5;
-        const grid = 60;
-        for (let x = 0; x <= W; x += grid) {
-          ctx.beginPath(); ctx.moveTo(x, ARENA_TOP); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let y = ARENA_TOP; y <= H; y += grid) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
+        ctx.fillStyle = winnerFighter.color;
+        ctx.font = "900 76px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(winnerFighter.name, ARENA.cx, 910);
 
-        // Круг в центре игровой зоны арены
-        ctx.beginPath();
-        ctx.arc(CENTER_X, PLAY_CENTER_Y, 155, 0, Math.PI * 2);
-        ctx.strokeStyle = theme.ring;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 34px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("QUALIFIED FOR CHAMPIONS BATTLE!", ARENA.cx, 1020);
 
-        // Ударные кольца
-        for (const sw of shockwaves) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.7;
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.strokeStyle = sw.color;
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Неоновые ленты следа при уклонении
-        for (const tr of neonTrails) {
-          if (tr.pts.length < 2) continue;
-          const alpha = Math.max(0, tr.life / tr.maxLife);
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.shadowColor = tr.color;
-          ctx.shadowBlur = 18;
-
-          // Внешнее неоновое свечение
-          ctx.globalAlpha = alpha * 0.48;
-          ctx.strokeStyle = tr.color;
-          ctx.lineWidth = 18;
-          ctx.beginPath();
-          ctx.moveTo(tr.pts[0].x, tr.pts[0].y);
-          for (let i = 1; i < tr.pts.length; i++) {
-            ctx.lineTo(tr.pts[i].x, tr.pts[i].y);
-          }
-          ctx.stroke();
-
-          // Яркое белое ядро
-          ctx.globalAlpha = alpha * 0.9;
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 6;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Призрачные неоновые силуэты уклонения (afterimages)
-        for (const ai of afterimages) {
-          const alpha = Math.max(0, ai.life / ai.maxLife);
-          ctx.save();
-          ctx.globalAlpha = alpha * 0.5;
-          ctx.beginPath();
-          ctx.arc(ai.x, ai.y, ai.r, 0, Math.PI * 2);
-          ctx.fillStyle = ai.neon ? '#22d3ee' : ai.color;
-          if (ai.neon) {
-            ctx.shadowColor = '#22d3ee';
-            ctx.shadowBlur = 14;
-          }
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Дуги ударов мечей
-        for (const sl of slashArcs) {
-          const alpha = Math.max(0, sl.life / sl.maxLife);
-          ctx.save();
-          ctx.globalAlpha = alpha * 0.85;
-          ctx.beginPath();
-          ctx.arc(sl.x, sl.y, sl.r, sl.ang - 0.85, sl.ang + 0.85);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-          ctx.strokeStyle = sl.color;
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Бойцы (сортируем по Y для естественной глубины)
-        const aliveSorted = fighters
-          .filter((f) => f.alive)
-          .sort((a, b) => a.y - b.y);
-        for (const f of aliveSorted) {
-          drawFighter(f);
-        }
-
-        // Частицы
-        for (const p of particles) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Всплывающие цифры урона и уклонений
-        for (const ft of floatingTexts) {
-          const alpha = Math.max(0, ft.life / ft.maxLife);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.font = `900 ${ft.size}px Inter, system-ui, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.lineWidth = 4.5;
-          ctx.strokeStyle = 'rgba(7, 9, 14, 0.92)';
-          ctx.strokeText(ft.text, ft.x, ft.y);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
-          ctx.restore();
-        }
-
-        // Верхняя шапка счёта и раунда прямо на арене
-        drawArenaHeader(theme);
-
-        // Поверх всего — сцена финального раунда (если активна)
-        if (finalScene.active) {
-          drawFinalSceneOverlay();
-        }
-
-        ctx.restore();
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 30px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("Drop your nickname below to enter!", ARENA.cx, 1130);
       }
 
-      let lastTimestamp = performance.now();
-      function loop(now) {
-        const rawDt = Math.min(0.05, (now - lastTimestamp) / 1000);
-        lastTimestamp = now;
-        updateSimulation(rawDt);
-        render();
-        requestAnimationFrame(loop);
+      // Idle Prompt before first start
+      if (roundState === "idle") {
+        ctx.fillStyle = "rgba(9, 13, 22, 0.72)";
+        ctx.fillRect(140, 860, 800, 220);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 42px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("PRESS 'START ROUND' ABOVE", ARENA.cx, 960);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 30px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText("Auto-recording will start with the battle", ARENA.cx, 1025);
       }
+    }
 
-      // =========================================================================
-      // 8. ОБРАБОТЧИКИ ИНТЕРФЕЙСА И ЗАПУСК
-      // =========================================================================
-      replayRoundBtnEl.addEventListener('click', () => {
-        ensureAudio();
-        replayCurrentRound();
-      });
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
-      soundBtnEl.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        soundBtnEl.classList.toggle('sound-on', soundEnabled);
-        soundIconOn.classList.toggle('hidden', !soundEnabled);
-        soundIconOff.classList.toggle('hidden', soundEnabled);
-        if (soundEnabled) ensureAudio();
-      });
+      updateSimulation(dt);
+      renderArena();
+      requestAnimationFrame(gameLoop);
+    }
 
-      settingsBtnEl.addEventListener('click', () => {
-        settingsDrawerEl.classList.toggle('open');
-      });
+    // ==========================================
+    // 6. SETTINGS UI WIRING
+    // ==========================================
+    const settingsModal = document.getElementById("settingsModal");
+    const inpNames = document.getElementById("inpNames");
+    inpNames.value = config.names.join("\n");
 
-      closeSettingsBtnEl.addEventListener('click', () => {
-        settingsDrawerEl.classList.remove('open');
-      });
+    document.getElementById("btnStart").addEventListener("click", () => {
+      if (roundState === "victory") {
+        config.round += 1;
+        document.getElementById("inpRound").value = config.round;
+      }
+      startNewRound();
+    });
 
-      document.querySelectorAll('.speed-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          speedMultiplier = parseFloat(btn.dataset.speed) || 1;
-        });
-      });
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      document.getElementById("inpHook").value = config.hook;
+      document.getElementById("inpRound").value = config.round;
+      document.getElementById("inpSpeed").value = String(config.speed);
+      document.getElementById("inpTheme").value = config.theme;
+      document.getElementById("inpHp").value = config.maxHp;
+      document.getElementById("chkAutoRec").checked = config.autoRecord;
+      document.getElementById("chkSound").checked = config.soundEnabled;
+      inpNames.value = config.names.join("\n");
+      settingsModal.classList.add("open");
+    });
 
-      document.querySelectorAll('.theme-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.theme-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          applyArenaTheme(btn.dataset.theme);
-        });
-      });
+    const closeSettings = () => settingsModal.classList.remove("open");
+    document.getElementById("closeSettingsX").addEventListener("click", closeSettings);
+    document.getElementById("btnCancelSettings").addEventListener("click", closeSettings);
 
-      customColorInputEl.addEventListener('input', (e) => {
-        applyCustomArenaColor(e.target.value);
-      });
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      config.hook = document.getElementById("inpHook").value.trim() || "30 NICKNAMES ENTER — 1 SURVIVES!";
+      config.round = Math.max(1, parseInt(document.getElementById("inpRound").value, 10) || 1);
+      config.speed = parseFloat(document.getElementById("inpSpeed").value) || 1;
+      config.theme = document.getElementById("inpTheme").value;
+      config.maxHp = Math.max(30, parseInt(document.getElementById("inpHp").value, 10) || 100);
+      config.autoRecord = document.getElementById("chkAutoRec").checked;
+      config.soundEnabled = document.getElementById("chkSound").checked;
 
-      restartBtnEl.addEventListener('click', () => {
-        ensureAudio();
-        startRound(false);
-      });
+      const parsedNames = inpNames.value
+        .split("\n")
+        .map((n) => n.trim())
+        .filter((n) => n.length > 0);
+      config.names = parsedNames.length >= 2 ? parsedNames.slice(0, 30) : [...DEFAULT_NAMES];
 
-      nextRoundBtnEl.addEventListener('click', () => {
-        ensureAudio();
-        roundNumber += 1;
-        startRound(true);
-      });
+      closeSettings();
+      startNewRound();
+    });
 
-      window.addEventListener('load', () => {
-        applyArenaTheme('classic');
-        nicksTextareaEl.value = DEFAULT_NICKS.join('\n');
-        startRound(false);
-        lastTimestamp = performance.now();
-        requestAnimationFrame(loop);
-      });
-    })();
+    // Boot loop
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
