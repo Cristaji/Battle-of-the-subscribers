@@ -882,6 +882,8 @@
       let currentTheme = ARENA_THEMES.classic;
       let soundEnabled = true;
       let audioCtx = null;
+      let masterLimiter = null;
+      let noiseBuffer = null;
       let speedMultiplier = 1;
       let roundNumber = 1;
       let reigningChampionNick = null;
@@ -949,14 +951,38 @@
       };
 
       // =========================================================================
-      // 2. ЗВУКИ (WEB AUDIO API)
+      // 2. РЕАЛИСТИЧНЫЙ ФИЗИЧЕСКИЙ ЗВУК (WEB AUDIO API)
       // =========================================================================
       function ensureAudio() {
         if (!soundEnabled) return;
         try {
           if (!audioCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
+            if (Ctx) {
+              audioCtx = new Ctx();
+              // Мягкий компрессор-лимитер, чтобы при одновременных ударах 30 бойцов звук был плотным и без хрипа
+              masterLimiter = audioCtx.createDynamicsCompressor();
+              masterLimiter.threshold.setValueAtTime(-14, audioCtx.currentTime);
+              masterLimiter.knee.setValueAtTime(18, audioCtx.currentTime);
+              masterLimiter.ratio.setValueAtTime(6, audioCtx.currentTime);
+              masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
+              masterLimiter.release.setValueAtTime(0.12, audioCtx.currentTime);
+              masterLimiter.connect(audioCtx.destination);
+
+              // Буфер белого/розового шума для свиста клинков, уклонений и искр стали
+              const sampleRate = audioCtx.sampleRate;
+              const length = sampleRate * 1.5;
+              noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
+              const data = noiseBuffer.getChannelData(0);
+              let b0 = 0, b1 = 0, b2 = 0;
+              for (let i = 0; i < length; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99765 * b0 + white * 0.099046;
+                b1 = 0.96300 * b1 + white * 0.2965164;
+                b2 = 0.57000 * b2 + white * 1.0526913;
+                data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.22;
+              }
+            }
           }
           if (audioCtx && audioCtx.state === 'suspended') {
             audioCtx.resume();
@@ -964,58 +990,237 @@
         } catch (_) {}
       }
 
-      function playTone(freq, dur, type, vol, endFreq) {
+      function getAudioOut() {
+        return masterLimiter || (audioCtx && audioCtx.destination);
+      }
+
+      // Реалистичный лязг стали + свист рассечения воздуха + физический удар
+      function sfxHit(isCrit) {
         if (!soundEnabled) return;
         try {
           ensureAudio();
-          if (!audioCtx) return;
+          const out = getAudioOut();
+          if (!audioCtx || !out) return;
+
           const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type || 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          if (endFreq) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
+          const pitchJitter = 0.9 + Math.random() * 0.22;
+
+          // 1) Свист рассечения воздуха + металлический скрежет клинка (шум через полосовой фильтр)
+          if (noiseBuffer) {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime((isCrit ? 2600 : 1900) * pitchJitter, now);
+            bp.frequency.exponentialRampToValueAtTime((isCrit ? 950 : 720) * pitchJitter, now + (isCrit ? 0.18 : 0.11));
+            bp.Q.setValueAtTime(isCrit ? 2.4 : 1.8, now);
+
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(0.001, now);
+            nGain.gain.linearRampToValueAtTime(isCrit ? 0.34 : 0.22, now + 0.012);
+            nGain.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.2 : 0.12));
+
+            noise.connect(bp);
+            bp.connect(nGain);
+            nGain.connect(out);
+            noise.start(now, Math.random() * 0.8, 0.25);
           }
-          gain.gain.setValueAtTime(vol || 0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + dur);
+
+          // 2) Металлический звон стали (негармонические моды резонанса клинка)
+          const baseFreq = (isCrit ? 1180 : 980) * pitchJitter;
+          const ratios = isCrit ? [1.0, 1.53, 2.34, 3.18] : [1.0, 1.48, 2.27];
+          const ringDur = isCrit ? 0.26 : 0.14;
+
+          ratios.forEach((ratio, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(baseFreq * ratio, now);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * ratio * 0.96, now + ringDur);
+
+            const level = (isCrit ? 0.075 : 0.045) / (idx + 1);
+            gain.gain.setValueAtTime(level, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + ringDur / (1 + idx * 0.25));
+
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(now);
+            osc.stop(now + ringDur);
+          });
+
+          // 3) Физический глухой панч корпуса при попадании
+          const punchOsc = audioCtx.createOscillator();
+          const punchGain = audioCtx.createGain();
+          punchOsc.type = 'sine';
+          punchOsc.frequency.setValueAtTime(isCrit ? 155 : 125, now);
+          punchOsc.frequency.exponentialRampToValueAtTime(38, now + (isCrit ? 0.16 : 0.09));
+
+          punchGain.gain.setValueAtTime(isCrit ? 0.24 : 0.13, now);
+          punchGain.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.17 : 0.1));
+
+          punchOsc.connect(punchGain);
+          punchGain.connect(out);
+          punchOsc.start(now);
+          punchOsc.stop(now + 0.18);
         } catch (_) {}
       }
 
-      function sfxHit(isCrit) {
-        if (isCrit) {
-          playTone(320, 0.14, 'sawtooth', 0.075, 95);
-          playTone(620, 0.08, 'square', 0.04, 240);
-        } else {
-          playTone(210, 0.08, 'triangle', 0.045, 90);
-        }
-      }
-
+      // Реалистичный аэродинамический «вжух» резкого рывка-уклонения
       function sfxDodge() {
-        playTone(420, 0.11, 'sine', 0.05, 860);
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          const out = getAudioOut();
+          if (!audioCtx || !out || !noiseBuffer) return;
+
+          const now = audioCtx.currentTime;
+          const jitter = 0.92 + Math.random() * 0.16;
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+
+          // Свип полосового фильтра имитирует быстрое рассечение воздуха телом при уклонении
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.setValueAtTime(2.6, now);
+          filter.frequency.setValueAtTime(320 * jitter, now);
+          filter.frequency.exponentialRampToValueAtTime(1450 * jitter, now + 0.065);
+          filter.frequency.exponentialRampToValueAtTime(420 * jitter, now + 0.19);
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32, now + 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(out);
+          noise.start(now, Math.random() * 0.7, 0.24);
+        } catch (_) {}
       }
 
+      // Тяжёлый глухой удар + рассыпающиеся искры при вылете бойца
       function sfxEliminate() {
-        playTone(180, 0.22, 'sawtooth', 0.07, 48);
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          const out = getAudioOut();
+          if (!audioCtx || !out) return;
+
+          const now = audioCtx.currentTime;
+
+          // Суб-удар падения
+          const sub = audioCtx.createOscillator();
+          const subGain = audioCtx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(135, now);
+          sub.frequency.exponentialRampToValueAtTime(28, now + 0.34);
+          subGain.gain.setValueAtTime(0.3, now);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+          sub.connect(subGain);
+          subGain.connect(out);
+          sub.start(now);
+          sub.stop(now + 0.38);
+
+          // Взрывной воздушный выхлоп
+          if (noiseBuffer) {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(1100, now);
+            lp.frequency.exponentialRampToValueAtTime(180, now + 0.3);
+
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(0.28, now);
+            nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+            noise.connect(lp);
+            lp.connect(nGain);
+            nGain.connect(out);
+            noise.start(now, Math.random() * 0.5, 0.35);
+          }
+        } catch (_) {}
       }
 
+      // Кинематографичный гонг/бас-дроп при заставке финала VS
       function sfxVsIntro() {
-        playTone(130, 0.35, 'sawtooth', 0.08, 70);
-        setTimeout(() => playTone(260, 0.24, 'triangle', 0.06, 180), 90);
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          const out = getAudioOut();
+          if (!audioCtx || !out) return;
+
+          const now = audioCtx.currentTime;
+
+          // Низкий драматичный удар гонга
+          [73.42, 110.0, 146.83].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = i === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.94, now + 0.65);
+
+            gain.gain.setValueAtTime(0.18 / (i + 1), now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(now);
+            osc.stop(now + 0.72);
+          });
+
+          // Металлический скрежет клинков на стыке карточек
+          setTimeout(() => sfxHit(true), 120);
+        } catch (_) {}
       }
 
       function sfxCount(num) {
-        playTone(num === 1 ? 760 : 520, 0.12, 'triangle', 0.07, num === 1 ? 920 : 520);
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          const out = getAudioOut();
+          if (!audioCtx || !out) return;
+
+          const now = audioCtx.currentTime;
+          const freq = num === 1 ? 880 : 587.33;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } catch (_) {}
       }
 
       function sfxWin() {
-        playTone(523.25, 0.14, 'triangle', 0.07);
-        setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.07), 110);
-        setTimeout(() => playTone(783.99, 0.34, 'triangle', 0.09), 220);
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          const out = getAudioOut();
+          if (!audioCtx || !out) return;
+
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const start = audioCtx.currentTime + idx * 0.1;
+            const dur = idx === notes.length - 1 ? 0.55 : 0.2;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.14, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+            osc.connect(gain);
+            gain.connect(out);
+            osc.start(start);
+            osc.stop(start + dur + 0.02);
+          });
+        } catch (_) {}
       }
 
       // =========================================================================
